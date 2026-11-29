@@ -1,0 +1,11 @@
+html,
+body,
+#map {
+  height: 100%;
+  margin: 0;
+}
+
+/* Same colour as the open ocean in the tiles, so the map edge is invisible. */
+.leaflet-container {
+  background: #2f90b0;
+}
