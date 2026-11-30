@@ -36,6 +36,10 @@
   --grade-silver: #939ba6;
   --grade-bronze: #b56b3a;
   --ui-done: #2a9d5c;
+
+  /* The map's tiles as drawn, and the open ocean around them. The dark theme dims both. */
+  --map-filter: none;
+  --map-ocean: #2f90b0;
 }
 
 /* Dark theme. The page follows the browser's setting, which follows the device's, until the
@@ -47,6 +51,8 @@
     --ui-foreground: oklch(20.8% 0.042 265.755);
     --ui-text: #fff;
     --ui-selected: oklch(37.2% 0.044 257.287);
+    --map-filter: url(#map-dark) saturate(1.5);
+    --map-ocean: #003b5c;
   }
 }
 
@@ -57,6 +63,8 @@
   --ui-foreground: oklch(20.8% 0.042 265.755);
   --ui-text: #fff;
   --ui-selected: oklch(37.2% 0.044 257.287);
+  --map-filter: url(#map-dark) saturate(1.5);
+  --map-ocean: #003b5c;
 }
 
 :root[data-theme="light"] {
@@ -349,9 +357,15 @@ body {
   text-align: center;
 }
 
-/* Same colour as the open ocean in the tiles, so the map edge is invisible. */
+/* Same colour as the open ocean in the tiles, so the map edge is invisible. In the dark theme the
+   tiles are dimmed, and the ocean around them is the colour #2f90b0 takes under the same filter. Only
+   the tiles are dimmed: the pins, popups and tooltips over them keep their colours. */
 .leaflet-container {
-  background: #2f90b0;
+  background: var(--map-ocean);
+}
+
+.leaflet-tile-pane {
+  filter: var(--map-filter);
 }
 
 /* Toolbar: a vertical strip of icon cells in the foreground colour. The cells are 4px wider than

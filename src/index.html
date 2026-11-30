@@ -113,6 +113,19 @@
   </head>
   <body>
     <h1 class="visually-hidden">Snapmatic.com.br</h1>
+    <!-- The dark theme's map: a tone curve for the tiles, which style.css names in --map-filter.
+         Streets and buildings are both light greys in the tiles, so a plain dimming fuses them.
+         The curve keeps the lightest greys, the streets, light, and drops the greys just under
+         them, the blocks, much further: the two come apart. -->
+    <svg class="visually-hidden" aria-hidden="true" focusable="false">
+      <filter id="map-dark" color-interpolation-filters="sRGB">
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0 .02 .06 .11 .16 .21 .27 .42 .66 .78" />
+          <feFuncG type="table" tableValues="0 .02 .06 .11 .16 .21 .27 .42 .66 .78" />
+          <feFuncB type="table" tableValues="0 .02 .06 .11 .16 .21 .27 .42 .66 .78" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
     <noscript>
       <p class="noscript">O Snapmatic.com.br precisa de JavaScript para funcionar.</p>
     </noscript>

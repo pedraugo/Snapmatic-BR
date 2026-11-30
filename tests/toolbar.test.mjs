@@ -126,3 +126,34 @@ test("the theme is put back by a script ahead of the styles, before anything is 
 
   assert.deepEqual(head, { setsTheme: true, aheadOfStyles: true });
 });
+
+test("the dark theme dims the map's tiles and its ocean, and leaves the pins alone", async (t) => {
+  const session = await site.session();
+
+  t.after(() => session.close());
+
+  const read = () => ({
+    tiles: getComputedStyle(document.querySelector(".leaflet-tile-pane")).filter,
+    ocean: getComputedStyle(document.querySelector("#map")).backgroundColor,
+    pins: getComputedStyle(document.querySelector(".leaflet-marker-pane")).filter,
+  });
+
+  assert.deepEqual(await session.visit("/", read), {
+    tiles: "none",
+    ocean: "rgb(47, 144, 176)",
+    pins: "none",
+  });
+
+  const dark = await session.visit(
+    "/",
+    `() => {
+      document.querySelector('[data-action="theme"]').click();
+
+      return (${read})();
+    }`,
+  );
+
+  assert.equal(dark.tiles, 'url("#map-dark") saturate(1.5)');
+  assert.equal(dark.ocean, "rgb(0, 59, 92)");
+  assert.equal(dark.pins, "none");
+});
