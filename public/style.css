@@ -63,10 +63,25 @@
   color-scheme: light;
 }
 
+/* The page is the size of the screen and stays put. It never scrolls as a whole, so there is
+   nothing to drag past its edges: that is the elastic pull of Apple's browsers, on the Mac, the
+   iPhone and the iPad. What does scroll is inside it, the pages and the list of layers.
+   Nor does it zoom. touch-action leaves a finger free to pan and nothing more, which rules out the
+   pinch and the double tap, and the viewport line in index.html asks the same of the browsers that
+   listen to it. The map still zooms, through Leaflet. */
 html,
 body {
   height: 100%;
   margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y;
+}
+
+/* Pinned to the screen: older Safari pulls a page that merely has nothing to scroll. */
+body {
+  position: fixed;
+  inset: 0;
 }
 
 /* What the hidden attribute asks for, also on the elements given a display of their own below. */
@@ -330,7 +345,7 @@ body {
   margin-left: -2px;
   padding-left: 2px;
   overflow: hidden auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none; /* stops at its ends: no elastic pull, and the map behind stays put */
 }
 
 /* On a phone the cells and their icons are smaller, down to the least that is still easy to tap.
@@ -570,6 +585,7 @@ body {
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: none; /* stops at its ends, with no elastic pull past them */
   background: var(--ui-foreground);
   color: var(--ui-text);
   font-family: var(--ui-font);
