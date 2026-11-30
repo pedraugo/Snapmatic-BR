@@ -14,10 +14,13 @@
   /* Lato comes from Google Fonts, linked in index.html: the rest stand in until it loads. */
   --ui-font: "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif;
 
-  /* Sunset gradient, the same in both themes. */
-  --accent-stops:
-    oklch(49.1% 0.27 292.581), oklch(66.7% 0.295 322.15), oklch(71.8% 0.202 349.761),
-    oklch(82.8% 0.189 84.429);
+  /* Sunset gradient, the same in both themes. Its colours are named one by one for the gauge on
+     the profile page, whose gradient is an SVG one and takes them apart. */
+  --accent-1: oklch(49.1% 0.27 292.581);
+  --accent-2: oklch(66.7% 0.295 322.15);
+  --accent-3: oklch(71.8% 0.202 349.761);
+  --accent-4: oklch(82.8% 0.189 84.429);
+  --accent-stops: var(--accent-1), var(--accent-2), var(--accent-3), var(--accent-4);
   --accent: linear-gradient(180deg, var(--accent-stops));
   --pin-cards: #e0528c;
   --pin-meditation: #6f4fc4;
@@ -451,7 +454,7 @@ body {
   }
 
   .page__panel {
-    max-width: 640px;
+    max-width: 840px;
     margin: 0 auto;
     border: solid;
     border-width: 2px 0 0;
@@ -522,6 +525,89 @@ body {
   line-height: 1.5;
 }
 
+/* Field: a text box as wide as the page, with its name above it. */
+.field {
+  display: grid;
+  gap: 8px;
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--ui-line);
+}
+
+.field__label {
+  color: var(--ui-text-dim);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The text is 16px and no less: under that, iOS zooms the page in when the box takes the focus. */
+.field__input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 2px solid var(--ui-line);
+  border-radius: 0;
+  background: var(--ui-selected);
+  color: var(--ui-text);
+  font: 400 16px/1.5 var(--ui-font);
+}
+
+.field__input::placeholder {
+  color: var(--ui-text-dim);
+}
+
+.field__input:focus-visible {
+  outline: 2px solid var(--ui-text);
+  outline-offset: -2px;
+}
+
+/* Gauge: the whole game as half a ring, filled from the left in the sunset gradient as far as the
+   percentage, which stands inside it. The name and the count go underneath. */
+.gauge {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 20px;
+  border-top: 1px solid var(--ui-line);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge__dial {
+  grid-area: 1 / 1;
+  width: 200px;
+  max-width: 100%;
+  margin-bottom: 6px;
+  fill: none;
+  stroke-width: 12;
+}
+
+.gauge__track {
+  stroke: var(--ui-line);
+}
+
+/* In the dial's own cell, standing on its base line. */
+.gauge__percent {
+  grid-area: 1 / 1;
+  align-self: end;
+  margin-bottom: 6px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gauge__label {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gauge__count {
+  color: var(--ui-text-dim);
+}
+
 /* Progress rows: icon, name and count on one line, the bar underneath. */
 .progress-list {
   margin: 0;
@@ -569,18 +655,6 @@ body {
   display: block;
   height: 100%;
   background: var(--bar);
-}
-
-.progress--total {
-  padding-bottom: 18px;
-}
-
-.progress--total .progress__percent {
-  font-size: 16px;
-}
-
-.progress--total .progress__track {
-  height: 8px;
 }
 
 /* Trophies: a bar running from the trophies earned to all there are, under it how many of each

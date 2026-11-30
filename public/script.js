@@ -272,14 +272,45 @@ layerList.addEventListener("scroll", updateLayerList, { passive: true });
 window.addEventListener("resize", updateLayerList);
 updateLayerList();
 
-// Profile page: how many pins of each layer have been found, and how many trophies earned.
+// Profile page: the player's name, a gauge of the whole game, then how many pins of each layer have
+// been found and how many trophies earned.
+const NAME_STORAGE_KEY = "snapmatic:name";
+const profileName = document.querySelector("#profile-name");
+
+try {
+  profileName.value = localStorage.getItem(NAME_STORAGE_KEY) || "";
+} catch {
+  // Storage blocked: the box starts empty.
+}
+
+// Saved as it is typed, so there is no button to press.
+profileName.addEventListener("input", () => {
+  try {
+    localStorage.setItem(NAME_STORAGE_KEY, profileName.value);
+  } catch {
+    // Storage blocked or full: the name then lasts only until the page closes.
+  }
+});
+
+const profileGauge = document.querySelector("#profile-gauge");
 const profileProgress = document.querySelector("#profile-progress");
 
-function progressRow({ label, icon, color, count, total, isTotal }) {
+// The dial's arc is 100 units long, so the length filled is the percentage itself.
+function renderGauge(count, total) {
+  const percent = total ? (count / total) * 100 : 0;
+
+  profileGauge.setAttribute("aria-valuemax", total);
+  profileGauge.setAttribute("aria-valuenow", count);
+  profileGauge.querySelector(".gauge__value").setAttribute("stroke-dasharray", `${percent} 100`);
+  profileGauge.querySelector(".gauge__percent").textContent = `${Math.floor(percent)}%`;
+  profileGauge.querySelector(".gauge__count").textContent = `${count} / ${total}`;
+}
+
+function progressRow({ label, icon, color, count, total }) {
   const percent = total ? Math.floor((count / total) * 100) : 0;
   const row = document.createElement("li");
 
-  row.className = isTotal ? "progress progress--total" : "progress";
+  row.className = "progress";
   row.style.setProperty("--bar", color);
   row.innerHTML = `
     <i class="ph ${icon}" aria-hidden="true"></i>
@@ -318,16 +349,12 @@ function renderProgress() {
     total: TROPHIES.length,
   });
 
-  const total = {
-    label: "Progresso total",
-    icon: "ph-map-trifold",
-    color: "linear-gradient(90deg, var(--accent-stops))",
-    count: rows.reduce((sum, row) => sum + row.count, 0),
-    total: rows.reduce((sum, row) => sum + row.total, 0),
-    isTotal: true,
-  };
+  renderGauge(
+    rows.reduce((sum, row) => sum + row.count, 0),
+    rows.reduce((sum, row) => sum + row.total, 0),
+  );
 
-  profileProgress.replaceChildren(...[total, ...rows].map(progressRow));
+  profileProgress.replaceChildren(...rows.map(progressRow));
 }
 
 // Trophies page: the PS5 list, TROPHIES, from assets/trophies.js.

@@ -235,6 +235,50 @@
     <section class="page" id="profile" aria-labelledby="profile-title" hidden>
       <div class="page__panel">
         <h2 class="page__title" id="profile-title">Perfil</h2>
+        <!-- The player's name, kept in this browser by script.js like the progress. -->
+        <label class="field">
+          <span class="field__label">Nome do perfil</span>
+          <input
+            class="field__input"
+            id="profile-name"
+            type="text"
+            maxlength="32"
+            placeholder="Seu nome"
+            autocomplete="nickname"
+            spellcheck="false"
+          />
+        </label>
+        <!-- The whole game at a glance, pins and trophies together. The dial is half a ring, each
+             arc 100 units long: script.js sets how many of them are filled, and the numbers. -->
+        <div
+          class="gauge"
+          id="profile-gauge"
+          role="progressbar"
+          aria-label="Progresso total"
+          aria-valuemin="0"
+        >
+          <svg class="gauge__dial" viewBox="0 0 200 100" aria-hidden="true">
+            <defs>
+              <linearGradient id="gauge-gradient" gradientUnits="userSpaceOnUse" x1="0" x2="200">
+                <stop offset="0" style="stop-color: var(--accent-1)" />
+                <stop offset="0.333" style="stop-color: var(--accent-2)" />
+                <stop offset="0.667" style="stop-color: var(--accent-3)" />
+                <stop offset="1" style="stop-color: var(--accent-4)" />
+              </linearGradient>
+            </defs>
+            <path class="gauge__track" d="M 6 100 A 94 94 0 0 1 194 100" />
+            <path
+              class="gauge__value"
+              d="M 6 100 A 94 94 0 0 1 194 100"
+              pathLength="100"
+              stroke="url(#gauge-gradient)"
+              stroke-dasharray="0 100"
+            />
+          </svg>
+          <span class="gauge__percent"></span>
+          <span class="gauge__label">Progresso total</span>
+          <span class="gauge__count"></span>
+        </div>
         <!-- Filled each time the page opens. -->
         <ul class="progress-list" id="profile-progress"></ul>
         <p class="page__hint">
