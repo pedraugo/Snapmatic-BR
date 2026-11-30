@@ -1,6 +1,6 @@
 // Opens the site in headless Chrome for the tests. There is nothing to install: Node and Google
-// Chrome or Chromium are enough (set CHROME to its path if it is not found), plus a connection,
-// for the libraries and fonts the page itself loads.
+// Chrome or Chromium are enough (set CHROME to its path if it is not found), plus a connection
+// the first time, for the libraries and fonts the page itself loads.
 //
 // The site is served straight from the repository, laid out as scripts/build.sh lays it out in
 // dist/: src/ is the root and public/ sits inside it. A test hands over a function, which runs
@@ -25,8 +25,9 @@
 // so the page then opens in a frame of that width, which is all its layout can tell.
 
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { delimiter, extname, join, resolve, sep } from "node:path";
@@ -54,6 +55,77 @@ const TYPES = {
   ".txt": "text/plain; charset=utf-8",
   ".xml": "application/xml",
 };
+
+// The page's libraries and fonts come from other sites. A run loads the page a hundred times
+// over, each time in a browser with nothing kept, and now and then one of those requests stalls:
+// a test then fails for no fault of the site. So each file is fetched once, kept in the system's
+// temporary folder, and served to the page from here. The files are the same byte for byte,
+// which the integrity attributes in index.html go on checking. To fetch them afresh, delete the
+// folder.
+const MIRRORED = ["unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"];
+const MIRROR_FOLDER = join(tmpdir(), "snapmatic-test-mirror");
+const MIRROR_TRIES = 3;
+
+// Google Fonts picks the font format by the browser that asks: this asks as a current Chrome.
+const MIRROR_AGENT =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) " +
+  "Chrome/130.0.0.0 Safari/537.36";
+
+const mirroring = new Map(); // the fetch of each address under way or done, by address
+
+// Addresses on the mirrored sites, turned into addresses on this server.
+function toMirror(text) {
+  return MIRRORED.reduce(
+    (result, host) => result.replaceAll(`https://${host}/`, `/__mirror/${host}/`),
+    text,
+  );
+}
+
+async function fetchMirrored(address) {
+  const file = join(MIRROR_FOLDER, createHash("sha256").update(address).digest("hex"));
+
+  try {
+    return { type: await readFile(`${file}.type`, "utf8"), body: await readFile(file) };
+  } catch {
+    // Not kept yet: fetched below.
+  }
+
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      const response = await fetch(address, {
+        headers: { "User-Agent": MIRROR_AGENT },
+        signal: AbortSignal.timeout(20000),
+      });
+
+      if (!response.ok) {
+        throw new Error(`${response.status} ${response.statusText}`);
+      }
+
+      const type = response.headers.get("content-type") || "application/octet-stream";
+      const body = Buffer.from(await response.arrayBuffer());
+
+      // Written under another name and then renamed, so no other test file reads half of it.
+      await mkdir(MIRROR_FOLDER, { recursive: true });
+      await writeFile(`${file}.${process.pid}.tmp`, body);
+      await rename(`${file}.${process.pid}.tmp`, file);
+      await writeFile(`${file}.type`, type);
+
+      return { type, body };
+    } catch (error) {
+      if (attempt === MIRROR_TRIES) {
+        throw new Error(`tests: could not fetch ${address}: ${error.message}`);
+      }
+    }
+  }
+}
+
+function mirrored(address) {
+  if (!mirroring.has(address)) {
+    mirroring.set(address, fetchMirrored(address));
+  }
+
+  return mirroring.get(address);
+}
 
 const WINDOW = [1280, 800];
 const FRAME_HEIGHT = 800;
@@ -173,6 +245,7 @@ export async function startSite() {
   // Addresses:
   //   /__run/7/...        the site, with the script of visit 7 added to its page
   //   /__frame/7/360/...  a page holding /__run/7/... in a frame 360 pixels wide
+  //   /__mirror/unpkg.com/...  the file at https://unpkg.com/..., kept here
   // Everything else is a file of the site: public/ from the repository's public/, the rest from src/.
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, "http://localhost");
@@ -188,6 +261,27 @@ export async function startSite() {
 
     if (frame) {
       send(200, TYPES[".html"], framePage(`/__run/${frame[1]}/${url.search}`, frame[2]));
+      return;
+    }
+
+    const mirror = url.pathname.match(/^\/__mirror\/([^/]+)(\/.*)$/);
+
+    if (mirror) {
+      if (!MIRRORED.includes(mirror[1])) {
+        send(403, TYPES[".txt"], "Forbidden");
+        return;
+      }
+
+      try {
+        const { type, body } = await mirrored(`https://${mirror[1]}${mirror[2]}${url.search}`);
+
+        // The stylesheet Google Fonts hands out names its font files by their full address.
+        send(200, type, mirror[1] === "fonts.googleapis.com" ? toMirror(body.toString()) : body);
+      } catch (error) {
+        console.error(error.message);
+        send(502, TYPES[".txt"], "Bad gateway");
+      }
+
       return;
     }
 
@@ -222,7 +316,7 @@ export async function startSite() {
       if (path === "/index.html") {
         // In the repository the page reaches public/ one level up: published, and here, it is
         // beside the page. scripts/build.sh makes the same change.
-        body = body.toString().replaceAll("../public/", "public/");
+        body = toMirror(body.toString().replaceAll("../public/", "public/"));
 
         if (visit) {
           body = body.replace("</body>", '<script src="__test.js"></script>\n  </body>');

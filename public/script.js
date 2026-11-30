@@ -236,18 +236,96 @@ function addPins(id, { pins, icon }, group) {
       });
     }
 
-    // Clicking a pin marks it as found, clicking it again unmarks it.
-    marker.on("click", () => {
+    const toggle = () => {
       if (!found.delete(key)) {
         found.add(key);
       }
 
       saveSet(FOUND_STORAGE_KEY, found);
       update();
+    };
+
+    // A click on the pin opens its popup, built afresh each time so it shows the pin as it is now.
+    // The tooltip steps aside while the popup is open: the popup already carries the name.
+    marker.bindPopup(() => pinPopup(id, pin, found.has(key), toggle, marker), {
+      className: "pin-popup",
+      closeButton: false,
+      // One width on every screen: centred on a 375px phone, it still clears the toolbar.
+      minWidth: 240,
+      maxWidth: 240,
+      offset: [0, -12],
+      autoPan: false, // the map is centred below instead
+    });
+
+    // As the popup opens the map glides to put pin and popup together in the middle of the screen.
+    marker.on("popupopen", ({ popup }) => {
+      marker.closeTooltip();
+
+      const point = map.project(marker.getLatLng());
+      const height = popup.getElement().offsetHeight;
+
+      map.panTo(map.unproject(point.subtract([0, height / 2])));
     });
 
     marker.addTo(group);
   }
+}
+
+// Pin popup. Every pin's popup gives its name, its category, where it lies, and the buttons Fechar
+// and Item obtido. A card's name reads "Series card: Name (Tier)", as "Nine1Nine card: Moon (Gold)":
+// the name goes in the title, series and tier make its category. Any other pin's category is its
+// layer. A pin may carry a description of where exactly it lies; until the data has one, the popup
+// says so.
+function pinParts(id, fullName) {
+  const layer = document.querySelector(`[data-layer="${id}"]`).getAttribute("aria-label");
+  const at = id === "cards" ? fullName.lastIndexOf(" card: ") : -1;
+
+  if (at === -1) {
+    return { title: fullName, category: layer };
+  }
+
+  const series = fullName.slice(0, at);
+  const rest = fullName.slice(at + " card: ".length);
+  const tier = rest.match(/^(.*) \(([^)]+)\)$/);
+
+  return tier
+    ? { title: tier[1], category: `${series} · ${tier[2]}` }
+    : { title: rest, category: series };
+}
+
+function pinPopup(id, pin, isFound, toggle, marker) {
+  const { title, category } = pinParts(id, pin.name || "Item");
+  const content = document.createElement("div");
+
+  content.innerHTML = `
+    <h2 class="pin-popup__title"></h2>
+    <p class="pin-popup__category"></p>
+    <p class="pin-popup__description"></p>
+    <div class="pin-popup__actions">
+      <button type="button" class="pin-popup__button" data-popup="close">Fechar</button>
+      <button type="button" class="pin-popup__button pin-popup__button--primary"
+        data-popup="found" aria-pressed="${isFound}">
+        <i class="${isFound ? "ph-fill" : "ph"} ph-check-circle" aria-hidden="true"></i>
+        <span>${isFound ? "Obtido" : "Item obtido"}</span>
+      </button>
+    </div>`;
+
+  content.querySelector(".pin-popup__title").textContent = title;
+  content.querySelector(".pin-popup__category").textContent = category;
+  content.querySelector(".pin-popup__description").textContent =
+    pin.description || "Ainda não há uma descrição de onde fica este item.";
+
+  content.querySelector('[data-popup="close"]').addEventListener("click", () => {
+    marker.closePopup();
+  });
+
+  // Item obtido marks the item as found, or unmarks it, and the popup closes.
+  content.querySelector('[data-popup="found"]').addEventListener("click", () => {
+    marker.closePopup();
+    toggle();
+  });
+
+  return content;
 }
 
 // Layers switched on in the toolbar, remembered in this browser as a list of layer ids.
