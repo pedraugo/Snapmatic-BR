@@ -82,7 +82,7 @@ test("a card's pin opens a popup with its name, category and place", async () =>
   assert.equal(popup.open, true);
   assert.equal(popup.title, "Angel");
   assert.equal(popup.category, "America's Next Top Hooker · Bronze");
-  assert.equal(popup.description, "Região: Port Gellhorn.");
+  assert.equal(popup.description, "No deck.");
   assert.deepEqual(popup.buttons, ["Fechar", "Item obtido"]);
   assert.equal(popup.pressed, "false");
   assert.equal(popup.closeButton, false, "Leaflet's own × gives way to Fechar");
@@ -221,15 +221,26 @@ test("as the popup opens, the map centres pin and popup on the screen", async ()
   assert.ok(Math.abs(placed.down) <= 24, `down off by ${placed.down}px`);
 });
 
-test("every pin of every layer carries a description naming its region", async () => {
-  const missing = await site.visit("/", () =>
-    Object.entries({ CARDS, MAGAZINES, MEDITATION, UNDERWATER, TREASURES, ANIMALS, RAMPS }).flatMap(
-      ([layer, pins]) =>
-        pins
-          .filter((pin) => !/^Região: [A-Z][\w ]+\.$/.test(pin.description || ""))
-          .map((pin) => `${layer}: ${pin.name}`),
+test("every pin of every layer carries a description", async () => {
+  const pins = await site.visit("/", () =>
+    Object.entries({ CARDS, MAGAZINES, MEDITATION, UNDERWATER, TREASURES, ANIMALS, RAMPS }).map(
+      ([layer, list]) => ({
+        layer,
+        missing: list.filter((pin) => !pin.description?.trim()).map((pin) => pin.name),
+        regions: list.filter((pin) => /^Região: [A-Z][\w ]+\.$/.test(pin.description)).length,
+        total: list.length,
+      }),
     ),
   );
 
-  assert.deepEqual(missing, []);
+  for (const { layer, missing, regions, total } of pins) {
+    assert.deepEqual(missing, [], `${layer}: every pin has a description`);
+
+    // Cards say where exactly they lie wherever a source does; the other layers give the region.
+    if (layer === "CARDS") {
+      assert.ok(regions < total / 2, `${regions} of ${total} cards fall back to the region`);
+    } else {
+      assert.equal(regions, total, `${layer}: every pin names its region`);
+    }
+  }
 });
