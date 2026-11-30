@@ -43,7 +43,12 @@ body {
   margin: 0;
 }
 
-/* The page is a column: the map takes the height the navbar leaves. */
+/* What the hidden attribute asks for, also on the elements given a display of their own below. */
+[hidden] {
+  display: none !important;
+}
+
+/* The page is a column: the map, or the page shown in its place, takes the height the navbar leaves. */
 body {
   display: flex;
   flex-direction: column;
@@ -184,34 +189,34 @@ body {
   overscroll-behavior: contain;
 }
 
-/* The scrollbar of the lists that scroll, here and in the trophies modal: a slim bar in the text
+/* The scrollbar of what scrolls, this list and the pages: a slim bar in the text
    colour over a clear track, so a selected cell's background shows through. Styled this way it
    stays on show, and a list reads as scrollable even at rest. */
 .toolbar__layers,
-.trophy-list {
+.page {
   --scrollbar-thumb: color-mix(in oklch, var(--ui-text) 36%, transparent);
 }
 
 @supports selector(::-webkit-scrollbar) {
   .toolbar__layers::-webkit-scrollbar,
-  .trophy-list::-webkit-scrollbar {
+  .page::-webkit-scrollbar {
     width: 6px;
   }
 
   .toolbar__layers::-webkit-scrollbar-track,
-  .trophy-list::-webkit-scrollbar-track {
+  .page::-webkit-scrollbar-track {
     background: transparent;
   }
 
   .toolbar__layers::-webkit-scrollbar-thumb,
-  .trophy-list::-webkit-scrollbar-thumb {
+  .page::-webkit-scrollbar-thumb {
     background: var(--scrollbar-thumb);
   }
 
   .toolbar__layers::-webkit-scrollbar-thumb:hover,
   .toolbar__layers::-webkit-scrollbar-thumb:active,
-  .trophy-list::-webkit-scrollbar-thumb:hover,
-  .trophy-list::-webkit-scrollbar-thumb:active {
+  .page::-webkit-scrollbar-thumb:hover,
+  .page::-webkit-scrollbar-thumb:active {
     background: var(--ui-text-dim);
   }
 }
@@ -219,7 +224,7 @@ body {
 /* Firefox has only the standard properties, which choose the width themselves. */
 @supports not selector(::-webkit-scrollbar) {
   .toolbar__layers,
-  .trophy-list {
+  .page {
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar-thumb) transparent;
   }
@@ -393,72 +398,45 @@ body {
   opacity: 0.85;
 }
 
-/* Modals, for the trophies and the profile: the toolbar's panel, centred over a dimmed map. */
-.modal {
-  box-sizing: border-box;
-  width: min(420px, calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
-  padding: 0;
-  border: solid;
-  border-width: 2px 0 0;
-  border-image: linear-gradient(90deg, var(--accent-stops)) 1;
+/* Pages, for the trophies and the profile: shown in place of the map. On a phone a page is flat,
+   the foreground colour from edge to edge with no frame. */
+.page {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
   background: var(--ui-foreground);
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
   color: var(--ui-text);
   font-family: var(--ui-font);
 }
 
-/* A column, so a long list can scroll between the header and the hint instead of pushing them
-   off screen. Only while open: a closed dialog has to stay out of the page. */
-.modal[open] {
-  display: flex;
-  flex-direction: column;
+/* On a wider screen the content becomes a framed panel down the middle, over the background colour. */
+@media (min-width: 768px) {
+  .page {
+    padding: 16px;
+    background: var(--ui-background);
+  }
+
+  .page__panel {
+    max-width: 640px;
+    margin: 0 auto;
+    border: solid;
+    border-width: 2px 0 0;
+    border-image: linear-gradient(90deg, var(--accent-stops)) 1;
+    background: var(--ui-foreground);
+    box-shadow: 0 0 0 1px var(--ui-line);
+  }
 }
 
-.modal::backdrop {
-  background: rgba(4, 6, 10, 0.6);
-}
-
-.modal__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-left: 20px;
-}
-
-.modal__title {
+.page__title {
   margin: 0;
+  padding: 18px 20px;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-.modal__close {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ui-text-dim);
-  font-size: 20px;
-  cursor: pointer;
-}
-
-.modal__close:hover,
-.modal__close:focus-visible {
-  background: var(--ui-selected);
-  color: var(--ui-text);
-}
-
-.modal__close:focus-visible {
-  outline: 2px solid var(--ui-text);
-  outline-offset: -2px;
-}
-
-.modal__hint {
+.page__hint {
   margin: 0;
   padding: 14px 20px 18px;
   border-top: 1px solid var(--ui-line);
@@ -557,15 +535,10 @@ body {
   font-size: 16px;
 }
 
-/* The one part of the modal that gives way when the window is short. */
 .trophy-list {
-  flex: 1 1 auto;
-  min-height: 0;
   margin: 0;
   padding: 0 20px;
   border-top: 1px solid var(--ui-line);
-  overflow-y: auto;
-  overscroll-behavior: contain;
   list-style: none;
 }
 

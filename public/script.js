@@ -205,6 +205,9 @@ function saveShownLayers() {
 // Nothing stored yet: each layer opens in the state index.html gives its button.
 const shownLayers = loadShownLayers();
 
+// Every layer's pins hang from this one group, so a view without pins takes them all off at once.
+const pinsGroup = L.layerGroup().addTo(map);
+
 for (const [id, layer] of Object.entries(PIN_LAYERS)) {
   const button = document.querySelector(`[data-layer="${id}"]`);
   const group = L.layerGroup();
@@ -214,7 +217,7 @@ for (const [id, layer] of Object.entries(PIN_LAYERS)) {
   }
 
   if (button.getAttribute("aria-pressed") === "true") {
-    group.addTo(map);
+    pinsGroup.addLayer(group);
   }
 
   button.addEventListener("click", () => {
@@ -224,9 +227,9 @@ for (const [id, layer] of Object.entries(PIN_LAYERS)) {
     saveShownLayers();
 
     if (show) {
-      group.addTo(map);
+      pinsGroup.addLayer(group);
     } else {
-      group.remove();
+      pinsGroup.removeLayer(group);
     }
   });
 
@@ -266,8 +269,7 @@ layerList.addEventListener("scroll", updateLayerList, { passive: true });
 window.addEventListener("resize", updateLayerList);
 updateLayerList();
 
-// Profile modal: how many pins of each layer have been found.
-const profileDialog = document.querySelector("#profile");
+// Profile page: how many pins of each layer have been found.
 const profileProgress = document.querySelector("#profile-progress");
 
 function progressRow({ label, icon, color, count, total, isTotal }) {
@@ -317,8 +319,7 @@ function renderProgress() {
   profileProgress.replaceChildren(...[total, ...rows].map(progressRow));
 }
 
-// Trophies modal: the PS5 list, TROPHIES, from assets/trophies.js.
-const trophiesDialog = document.querySelector("#trophies");
+// Trophies page: the PS5 list, TROPHIES, from assets/trophies.js.
 const trophiesSummary = document.querySelector("#trophies-summary");
 const trophiesList = document.querySelector("#trophies-list");
 
@@ -350,7 +351,7 @@ function trophyRow({ name, grade, description, hidden }) {
 }
 
 function renderTrophies() {
-  // The list never changes, so it is written once, the first time the modal opens.
+  // The list never changes, so it is written once, the first time the page opens.
   if (trophiesList.childElementCount) {
     return;
   }
@@ -373,79 +374,68 @@ function renderTrophies() {
   trophiesList.replaceChildren(...TROPHIES.map(trophyRow));
 }
 
-// Navbar. Mapa is the view on screen until the trophies or the profile open over it.
-const mapTab = document.querySelector('[data-action="map"]');
-const trophiesTab = document.querySelector('[data-action="trophies"]');
-const shareTab = document.querySelector('[data-action="share"]');
-const profileTab = document.querySelector('[data-action="profile"]');
+// Views. The navbar swaps what fills the screen above it, one view for each of its buttons:
+//   map       the map with its toolbar and the pins of the layers switched on
+//   share     the map alone, with no toolbar and no pins
+//   trophies  the trophies page, in place of the map
+//   profile   the profile page, in place of the map
+const mapElement = document.querySelector("#map");
+const toolbar = document.querySelector(".toolbar");
+const tabs = document.querySelectorAll(".navbar__button");
+const pages = {
+  trophies: document.querySelector("#trophies"),
+  profile: document.querySelector("#profile"),
+};
 
-function setCurrentTab(current) {
-  for (const tab of [mapTab, trophiesTab, profileTab]) {
-    if (tab === current) {
+let currentView = "map";
+
+function showView(view) {
+  const showsMap = view === "map" || view === "share";
+
+  currentView = view;
+  mapElement.hidden = !showsMap;
+  toolbar.hidden = view !== "map";
+
+  for (const [name, page] of Object.entries(pages)) {
+    page.hidden = name !== view;
+  }
+
+  for (const tab of tabs) {
+    if (tab.dataset.view === view) {
       tab.setAttribute("aria-current", "page");
     } else {
       tab.removeAttribute("aria-current");
     }
   }
+
+  if (view === "trophies") {
+    renderTrophies();
+  }
+
+  if (view === "profile") {
+    renderProgress();
+  }
+
+  if (showsMap) {
+    if (view === "map") {
+      pinsGroup.addTo(map);
+    } else {
+      pinsGroup.remove();
+    }
+
+    // Out of sight, the map and the toolbar had no size: both measure themselves again.
+    map.invalidateSize();
+    updateLayerList();
+  }
 }
 
-// Mapa is already on screen whenever it can be clicked, so it goes back to the whole map.
-mapTab.addEventListener("click", () => map.fitBounds(bounds));
-
-trophiesTab.addEventListener("click", () => {
-  renderTrophies();
-  trophiesDialog.showModal();
-  setCurrentTab(trophiesTab);
-});
-
-profileTab.addEventListener("click", () => {
-  renderProgress();
-  profileDialog.showModal();
-  setCurrentTab(profileTab);
-});
-
-for (const dialog of [trophiesDialog, profileDialog]) {
-  // A click that lands on the dialog element itself is a click on the backdrop.
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) {
-      dialog.close();
+for (const tab of tabs) {
+  tab.addEventListener("click", () => {
+    // Mapa clicked while it is already on screen goes back to the whole map.
+    if (tab.dataset.view === "map" && currentView === "map") {
+      map.fitBounds(bounds);
+    } else {
+      showView(tab.dataset.view);
     }
   });
-
-  dialog.addEventListener("close", () => setCurrentTab(mapTab));
 }
-
-// Share: the system share sheet where the browser has one, the clipboard elsewhere.
-const shareLabel = shareTab.querySelector(".navbar__label");
-const shareLabelText = shareLabel.textContent;
-let shareLabelTimer;
-
-function flashShareLabel(text) {
-  shareLabel.textContent = text;
-  clearTimeout(shareLabelTimer);
-  shareLabelTimer = setTimeout(() => {
-    shareLabel.textContent = shareLabelText;
-  }, 2000);
-}
-
-shareTab.addEventListener("click", async () => {
-  const url = location.href;
-
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: document.title, url });
-      return;
-    } catch (error) {
-      if (error.name === "AbortError") {
-        return; // share sheet closed without choosing
-      }
-    }
-  }
-
-  try {
-    await navigator.clipboard.writeText(url);
-    flashShareLabel("Link copiado");
-  } catch {
-    prompt("Copie o link:", url); // clipboard blocked: let the link be copied by hand
-  }
-});

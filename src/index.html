@@ -201,57 +201,52 @@
       </div>
     </nav>
 
-    <!-- aria-current marks the view on screen: script.js moves it while the trophies or the
-         profile are open. -->
+    <!-- The pages the navbar shows in place of the map, one at a time. script.js fills them. -->
+    <section class="page" id="trophies" aria-labelledby="trophies-title" hidden>
+      <div class="page__panel">
+        <h2 class="page__title" id="trophies-title">Troféus</h2>
+        <!-- Both filled from assets/trophies.js the first time the page opens. -->
+        <p class="trophy-summary" id="trophies-summary"></p>
+        <ul class="trophy-list" id="trophies-list"></ul>
+        <p class="page__hint">
+          Lista de lançamento do PS5. Os troféus marcados como ocultos ficam escondidos no console
+          até serem ganhos.
+        </p>
+      </div>
+    </section>
+
+    <section class="page" id="profile" aria-labelledby="profile-title" hidden>
+      <div class="page__panel">
+        <h2 class="page__title" id="profile-title">Perfil</h2>
+        <!-- Filled each time the page opens. -->
+        <ul class="progress-list" id="profile-progress"></ul>
+        <p class="page__hint">
+          Clique em um pin no mapa para marcá-lo como encontrado. O progresso fica salvo neste
+          navegador.
+        </p>
+      </div>
+    </section>
+
+    <!-- Each button is a view, named in data-view and listed in script.js: aria-current marks the
+         one on screen. -->
     <nav class="navbar" aria-label="Navegação principal">
-      <button type="button" class="navbar__button" data-action="map" aria-current="page">
+      <button type="button" class="navbar__button" data-view="map" aria-current="page">
         <i class="ph ph-map-trifold" aria-hidden="true"></i>
         <span class="navbar__label">Mapa</span>
       </button>
-      <button type="button" class="navbar__button" data-action="trophies" aria-haspopup="dialog">
+      <button type="button" class="navbar__button" data-view="share">
+        <i class="ph ph-share-network" aria-hidden="true"></i>
+        <span class="navbar__label">Compartilhar</span>
+      </button>
+      <button type="button" class="navbar__button" data-view="trophies">
         <i class="ph ph-trophy" aria-hidden="true"></i>
         <span class="navbar__label">Troféus</span>
       </button>
-      <button type="button" class="navbar__button" data-action="share">
-        <i class="ph ph-share-network" aria-hidden="true"></i>
-        <span class="navbar__label" aria-live="polite">Compartilhar</span>
-      </button>
-      <button type="button" class="navbar__button" data-action="profile" aria-haspopup="dialog">
+      <button type="button" class="navbar__button" data-view="profile">
         <i class="ph ph-user" aria-hidden="true"></i>
         <span class="navbar__label">Perfil</span>
       </button>
     </nav>
-
-    <dialog class="modal" id="trophies" aria-labelledby="trophies-title">
-      <form class="modal__header" method="dialog">
-        <h2 class="modal__title" id="trophies-title">Troféus</h2>
-        <button class="modal__close" aria-label="Fechar">
-          <i class="ph ph-x" aria-hidden="true"></i>
-        </button>
-      </form>
-      <!-- Both filled by script.js, from assets/trophies.js, the first time the modal opens. -->
-      <p class="trophy-summary" id="trophies-summary"></p>
-      <ul class="trophy-list" id="trophies-list"></ul>
-      <p class="modal__hint">
-        Lista de lançamento do PS5. Os troféus marcados como ocultos ficam escondidos no console até
-        serem ganhos.
-      </p>
-    </dialog>
-
-    <dialog class="modal" id="profile" aria-labelledby="profile-title">
-      <form class="modal__header" method="dialog">
-        <h2 class="modal__title" id="profile-title">Perfil</h2>
-        <button class="modal__close" aria-label="Fechar">
-          <i class="ph ph-x" aria-hidden="true"></i>
-        </button>
-      </form>
-      <!-- Filled by script.js each time the modal opens. -->
-      <ul class="progress-list" id="profile-progress"></ul>
-      <p class="modal__hint">
-        Clique em um pin no mapa para marcá-lo como encontrado. O progresso fica salvo neste
-        navegador.
-      </p>
-    </dialog>
 
     <script
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
