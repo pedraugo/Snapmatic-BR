@@ -5,7 +5,7 @@ const MAX_ZOOM = 8;
 const MAP_WIDTH = 68000; // map size in pixels at NATIVE_ZOOM
 const MAP_HEIGHT = 88000;
 
-// Pin layers toggled from the toolbar. CARDS, MEDITATION, MAGAZINES and UNDERWATER
+// Pin layers toggled from the toolbar. CARDS, MEDITATION, MAGAZINES, UNDERWATER and TREASURES
 // come from the files of the same name in assets/, loaded before this script.
 // Each is a list of { name, lat, lon } in Leaflet's own coordinates for this map,
 // the same ones a click event reports in `latlng`.
@@ -14,6 +14,7 @@ const PIN_LAYERS = {
   meditation: { pins: MEDITATION, icon: "ph-barbell" },
   magazines: { pins: MAGAZINES, icon: "ph-book-bookmark" },
   underwater: { pins: UNDERWATER, icon: "ph-treasure-chest" },
+  treasures: { pins: TREASURES, icon: "ph-anchor" },
 };
 
 const map = L.map("map", {

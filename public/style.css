@@ -22,6 +22,7 @@
   --pin-meditation: #6f4fc4;
   --pin-magazines: #dc6b22;
   --pin-underwater: #2a9d5c;
+  --pin-treasures: #2a62c9;
 }
 
 /* Dark theme: follows the browser's setting, which follows the device's unless changed. */
@@ -287,6 +288,10 @@ body {
 
 .pin--underwater {
   --pin: var(--pin-underwater);
+}
+
+.pin--treasures {
+  --pin: var(--pin-treasures);
 }
 
 /* A found pin goes dark and keeps its layer colour only as a ring. */
