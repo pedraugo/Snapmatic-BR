@@ -29,6 +29,8 @@ public/
   apple-touch-icon.png  Ícone da tela inicial do iOS
 scripts/
   build.sh       Monta em dist/ o site publicado
+  og.py          Desenha public/og.jpg com as cores do tema (precisa do Chrome)
+  tiles.py       Converte os tiles PNG de src/tiles/ em JPG (precisa do sips, do macOS)
 src/
   index.html     Página do mapa
   manifest.json  Nome, cores e ícones do app instalado
