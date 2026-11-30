@@ -700,6 +700,27 @@ body {
   --pin: var(--pin-ramps);
 }
 
+/* Cluster: a bubble standing for the pins it gathers, with their count, ringed in the sunset
+   gradient. It grows with the count. */
+.pin-cluster {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--ui-foreground), var(--ui-foreground)) padding-box,
+    linear-gradient(135deg, var(--accent-stops)) border-box;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  color: var(--ui-text);
+  font: 700 12px/1 var(--ui-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.pin-cluster--large {
+  font-size: 13px;
+}
+
 /* A found pin goes dark and keeps its layer colour only as a ring. */
 .pin--found {
   border-color: var(--pin);

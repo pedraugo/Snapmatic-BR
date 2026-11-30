@@ -357,11 +357,36 @@ function saveShownLayers() {
 const shownLayers = loadShownLayers();
 
 // Every layer's pins hang from this one group, so a view without pins takes them all off at once.
-const pinsGroup = L.layerGroup().addTo(map);
+// Pins that crowd each other gather into one bubble showing how many there are, which keeps the map
+// light with hundreds of pins on: only the bubbles and the pins standing alone are drawn. From
+// CLUSTER_UNTIL on every pin stands alone. A bubble opens with a click.
+const CLUSTER_UNTIL = 6;
+
+const pinsGroup = L.markerClusterGroup({
+  disableClusteringAtZoom: CLUSTER_UNTIL,
+  maxClusterRadius: 48,
+  showCoverageOnHover: false,
+  spiderfyOnMaxZoom: false,
+  chunkedLoading: true, // adds the pins a few at a time, so the page does not freeze at load
+  iconCreateFunction(cluster) {
+    const count = cluster.getChildCount();
+    const size = count < 10 ? "small" : count < 100 ? "medium" : "large";
+
+    return L.divIcon({
+      className: `pin-cluster pin-cluster--${size}`,
+      html: `<span>${count}</span>`,
+      iconSize: { small: [32, 32], medium: [38, 38], large: [44, 44] }[size],
+    });
+  },
+}).addTo(map);
 
 for (const [id, layer] of Object.entries(PIN_LAYERS)) {
   const button = document.querySelector(`[data-layer="${id}"]`);
   const group = L.layerGroup();
+
+  // The pins go in first: the cluster group takes the markers a layer holds when it is added, and
+  // does not hear of markers added to the layer after.
+  addPins(id, layer, group);
 
   if (shownLayers) {
     button.setAttribute("aria-pressed", String(shownLayers.includes(id)));
@@ -383,8 +408,6 @@ for (const [id, layer] of Object.entries(PIN_LAYERS)) {
       pinsGroup.removeLayer(group);
     }
   });
-
-  addPins(id, layer, group);
 }
 
 // Layer tooltips. The layer cells sit in a list that scrolls, and style.css pins their tooltips to
