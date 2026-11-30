@@ -3,11 +3,6 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-    paths:
-      - "src/**"
-      - "public/**"
-      - "scripts/build.sh"
-      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 permissions:
