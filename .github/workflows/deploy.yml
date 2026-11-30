@@ -21,6 +21,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The tests come first: if one fails the job stops here, nothing is built and nothing is
+      # deployed. They need Node 22 and Chrome, which the runner already has.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Run tests
+        run: npm test
+
       - uses: actions/configure-pages@v6
 
       - name: Build site

@@ -1,0 +1,90 @@
+// Toolbar: the theme button. Headless Chrome reports a light device, so the page opens light.
+
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+
+import { startSite } from "./browser.mjs";
+
+let site;
+
+before(async () => {
+  site = await startSite();
+});
+
+after(() => site.close());
+
+// Runs in the page: the theme the root names, what the button offers, and the colours on screen.
+function readTheme() {
+  const button = document.querySelector('[data-action="theme"]');
+  const root = getComputedStyle(document.documentElement);
+
+  return {
+    theme: document.documentElement.dataset.theme ?? null,
+    label: button.getAttribute("aria-label"),
+    tooltip: button.dataset.tooltip,
+    icon: button.querySelector("i").className,
+    scheme: root.colorScheme,
+    text: root.getPropertyValue("--ui-text").trim(),
+    stored: localStorage.getItem("snapmatic:theme"),
+  };
+}
+
+const pressAndRead = `() => {
+  document.querySelector('[data-action="theme"]').click();
+
+  return (${readTheme})();
+}`;
+
+test("with no theme chosen the page follows the device, and the button offers the other theme", async () => {
+  const page = await site.visit("/", readTheme);
+
+  assert.equal(page.theme, null);
+  assert.equal(page.stored, null);
+  assert.equal(page.label, "Tema escuro");
+  assert.equal(page.tooltip, "Tema escuro");
+  assert.equal(page.icon, "ph ph-moon");
+});
+
+test("the theme button switches the theme, and the next visit opens in it", async (t) => {
+  const session = await site.session();
+
+  t.after(() => session.close());
+
+  const light = await session.visit("/", readTheme);
+  const dark = await session.visit("/", pressAndRead);
+
+  assert.equal(dark.theme, "dark");
+  assert.equal(dark.stored, "dark");
+  assert.equal(dark.scheme, "dark");
+  assert.equal(dark.label, "Tema claro");
+  assert.equal(dark.icon, "ph ph-sun");
+  assert.notEqual(dark.text, light.text, "the colours change with the theme");
+
+  // Nothing pressed: the page comes back dark by itself.
+  assert.deepEqual(await session.visit("/", readTheme), dark);
+
+  const back = await session.visit("/", pressAndRead);
+
+  assert.equal(back.theme, "light");
+  assert.equal(back.stored, "light");
+  assert.equal(back.scheme, "light");
+  assert.equal(back.label, "Tema escuro");
+  assert.equal(back.icon, "ph ph-moon");
+  assert.equal(back.text, light.text);
+});
+
+test("the theme is put back by a script ahead of the styles, before anything is drawn", async () => {
+  const head = await site.visit("/", () => {
+    const script = document.querySelector("head > script:not([type])");
+    const styles = document.querySelector('link[rel="stylesheet"]');
+
+    return {
+      setsTheme: script.textContent.includes("dataset.theme"),
+      aheadOfStyles: Boolean(
+        script.compareDocumentPosition(styles) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    };
+  });
+
+  assert.deepEqual(head, { setsTheme: true, aheadOfStyles: true });
+});

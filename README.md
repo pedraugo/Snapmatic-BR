@@ -18,7 +18,7 @@ Níveis de zoom do mapa:
 
 ```
 .github/workflows/
-  deploy.yml     Publica o site no GitHub Pages
+  deploy.yml     Roda os testes e, se todos passarem, publica o site no GitHub Pages
 public/
   script.js      Configuração do mapa Leaflet
   style.css      Estilos da página
@@ -31,6 +31,9 @@ scripts/
   build.sh       Monta em dist/ o site publicado
   og.py          Desenha public/og.jpg com as cores do tema (precisa do Chrome)
   tiles.py       Converte os tiles PNG de src/tiles/ em JPG (precisa do sips, do macOS)
+tests/
+  browser.mjs    Abre o site no Chrome headless para os testes (precisa do Chrome)
+  *.test.mjs     Testes de cada parte do site, rodados com `npm test`; não vão para dist/
 src/
   index.html     Página do mapa
   manifest.json  Nome, cores e ícones do app instalado

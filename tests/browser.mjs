@@ -1,0 +1,302 @@
+// Opens the site in headless Chrome for the tests. There is nothing to install: Node and Google
+// Chrome or Chromium are enough (set CHROME to its path if it is not found), plus a connection,
+// for the libraries and fonts the page itself loads.
+//
+// The site is served straight from the repository, laid out as scripts/build.sh lays it out in
+// dist/: src/ is the root and public/ sits inside it. A test hands over a function, which runs
+// inside the page once it has loaded, and gets back what the function returns:
+//
+//   const site = await startSite();
+//   const title = await site.visit("/?page=profile", () => document.title);
+//   await site.close();
+//
+// The function is sent to the page as text, so it sees the page and nothing of the test file
+// around it. It is given { wait }, to let the page catch up: await wait(200).
+//
+// Every visit is a fresh page load. Visits made through one session share a browser profile, so
+// what the page saved in localStorage on one visit is there on the next:
+//
+//   const session = await site.session();
+//   await session.visit("/", () => localStorage.setItem("snapmatic:name", "Lucia"));
+//   const name = await session.visit("/", () => localStorage.getItem("snapmatic:name"));
+//   await session.close();
+//
+// A visit can ask for a narrow screen, { width: 360 }. Chrome's window does not go that narrow,
+// so the page then opens in a frame of that width, which is all its layout can tell.
+
+import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { delimiter, extname, join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
+
+// The same places scripts/og.py looks in.
+const CHROME_CANDIDATES = [
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/Applications/Chromium.app/Contents/MacOS/Chromium",
+  "google-chrome",
+  "google-chrome-stable",
+  "chromium",
+  "chromium-browser",
+];
+
+const TYPES = {
+  ".css": "text/css; charset=utf-8",
+  ".html": "text/html; charset=utf-8",
+  ".jpg": "image/jpeg",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml",
+};
+
+const WINDOW = [1280, 800];
+const FRAME_HEIGHT = 800;
+
+// How long the page's own clock may run before Chrome reads the page, in milliseconds. Chrome
+// fast-forwards through it, so a test that waits costs no real time.
+const TIME_BUDGET = 10000;
+
+function findChrome() {
+  for (const candidate of [process.env.CHROME, ...CHROME_CANDIDATES]) {
+    if (!candidate) {
+      continue;
+    }
+
+    // A bare name is looked up in PATH, as a shell would.
+    const paths = candidate.includes(sep)
+      ? [candidate]
+      : (process.env.PATH || "").split(delimiter).map((folder) => join(folder, candidate));
+    const found = paths.find((path) => existsSync(path));
+
+    if (found) {
+      return found;
+    }
+  }
+
+  throw new Error("tests: Chrome or Chromium not found, set CHROME to its path");
+}
+
+// Never called here: its text is sent to the page, where it runs the test's function and leaves
+// the answer in an element that Chrome's dump of the page will show. Inside a frame the answer
+// goes to the page around it instead, which is the one Chrome dumps.
+async function reportBack(run) {
+  const helpers = { wait: (ms) => new Promise((done) => setTimeout(done, ms)) };
+  let report;
+
+  try {
+    // Text is measured in the page's own fonts, not in the ones standing in while they load.
+    await document.fonts.ready;
+    report = { value: await run(helpers) };
+  } catch (error) {
+    report = { error: String(error?.stack || error) };
+  }
+
+  // "<" goes out as an escape, so nothing in the answer can close the element holding it.
+  const json = JSON.stringify(report).replace(/</g, "\\u003c");
+
+  if (window.parent !== window) {
+    window.parent.postMessage(json, "*");
+    return;
+  }
+
+  const holder = document.createElement("script");
+
+  holder.type = "application/json";
+  holder.id = "test-report";
+  holder.textContent = json;
+  document.body.append(holder);
+}
+
+// The page around a framed visit: it holds the frame and keeps the answer the frame sends up.
+function framePage(source, width) {
+  const address = source.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+
+  return `<!doctype html>
+<meta charset="utf-8" />
+<body style="margin: 0">
+  <iframe src="${address}" width="${width}" height="${FRAME_HEIGHT}" style="border: 0"></iframe>
+  <script>
+    addEventListener("message", (event) => {
+      const holder = document.createElement("script");
+
+      holder.type = "application/json";
+      holder.id = "test-report";
+      holder.textContent = event.data;
+      document.body.append(holder);
+    });
+  </script>
+</body>`;
+}
+
+function dumpPage(chrome, profile, url) {
+  const flags = [
+    "--headless=new",
+    "--disable-gpu",
+    "--hide-scrollbars",
+    "--no-first-run",
+    "--no-default-browser-check",
+    `--user-data-dir=${profile}`,
+    `--window-size=${WINDOW.join(",")}`,
+    `--virtual-time-budget=${TIME_BUDGET}`,
+    "--dump-dom",
+    url,
+  ];
+
+  // On a CI runner Chrome's sandbox often cannot start, and Chrome then refuses to open. The
+  // runner is thrown away after the job and the only page opened is the site's own.
+  if (process.env.CI) {
+    flags.unshift("--no-sandbox");
+  }
+
+  return new Promise((done, fail) => {
+    execFile(chrome, flags, { maxBuffer: 64 * 1024 * 1024, timeout: 60000 }, (error, stdout) => {
+      if (error) {
+        fail(error);
+      } else {
+        done(stdout);
+      }
+    });
+  });
+}
+
+export async function startSite() {
+  const chrome = findChrome();
+  const scripts = new Map(); // the script of each visit, by the number in its address
+  const profiles = new Set();
+
+  // Addresses:
+  //   /__run/7/...        the site, with the script of visit 7 added to its page
+  //   /__frame/7/360/...  a page holding /__run/7/... in a frame 360 pixels wide
+  // Everything else is a file of the site: public/ from the repository's public/, the rest from src/.
+  const server = createServer(async (request, response) => {
+    const url = new URL(request.url, "http://localhost");
+    let path = decodeURIComponent(url.pathname);
+    let visit = null;
+
+    const send = (status, type, body) => {
+      response.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store" });
+      response.end(body);
+    };
+
+    const frame = path.match(/^\/__frame\/(\d+)\/(\d+)\//);
+
+    if (frame) {
+      send(200, TYPES[".html"], framePage(`/__run/${frame[1]}/${url.search}`, frame[2]));
+      return;
+    }
+
+    const run = path.match(/^\/__run\/(\d+)(\/.*)$/);
+
+    if (run) {
+      visit = run[1];
+      path = run[2];
+    }
+
+    if (visit && path === "/__test.js") {
+      send(200, TYPES[".js"], scripts.get(visit) || "");
+      return;
+    }
+
+    if (path === "/") {
+      path = "/index.html";
+    }
+
+    const folder = path.startsWith("/public/") ? ROOT : join(ROOT, "src");
+    const file = resolve(join(folder, path));
+
+    // Nothing outside the site is served, whatever the address says.
+    if (!file.startsWith(folder + sep)) {
+      send(403, TYPES[".txt"], "Forbidden");
+      return;
+    }
+
+    try {
+      let body = await readFile(file);
+
+      if (path === "/index.html") {
+        // In the repository the page reaches public/ one level up: published, and here, it is
+        // beside the page. scripts/build.sh makes the same change.
+        body = body.toString().replaceAll("../public/", "public/");
+
+        if (visit) {
+          body = body.replace("</body>", '<script src="__test.js"></script>\n  </body>');
+        }
+      }
+
+      send(200, TYPES[extname(file)] || "application/octet-stream", body);
+    } catch {
+      send(404, TYPES[".txt"], "Not found");
+    }
+  });
+
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+
+  const origin = `http://127.0.0.1:${server.address().port}`;
+
+  // Chrome can still be letting go of the profile when a visit returns, hence the retries.
+  const removeProfile = (profile) =>
+    rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+
+  async function session() {
+    const profile = await mkdtemp(join(tmpdir(), "snapmatic-test-"));
+
+    profiles.add(profile);
+
+    return {
+      // address is the page's own, as "/" or "/?page=trophies". run is the function for the page.
+      async visit(address, run, { width } = {}) {
+        const id = String(scripts.size + 1);
+
+        scripts.set(id, `addEventListener("load", () => (${reportBack})(${run}));`);
+
+        const base = width ? `/__frame/${id}/${width}` : `/__run/${id}`;
+        const dump = await dumpPage(chrome, profile, origin + base + address);
+        const holder = dump.match(/<script[^>]*id="test-report"[^>]*>([\s\S]*?)<\/script>/);
+
+        if (!holder) {
+          throw new Error(`tests: ${address} did not report back within the page's time budget`);
+        }
+
+        const report = JSON.parse(holder[1]);
+
+        if (report.error) {
+          throw new Error(`tests: the function failed in the page at ${address}\n${report.error}`);
+        }
+
+        return report.value;
+      },
+
+      async close() {
+        profiles.delete(profile);
+        await removeProfile(profile);
+      },
+    };
+  }
+
+  return {
+    session,
+
+    // A single visit with a profile of its own, for a test that needs nothing remembered.
+    async visit(address, run, options) {
+      const one = await session();
+
+      try {
+        return await one.visit(address, run, options);
+      } finally {
+        await one.close();
+      }
+    },
+
+    async close() {
+      await Promise.all([...profiles].map(removeProfile));
+      server.closeAllConnections();
+      await new Promise((done) => server.close(done));
+    },
+  };
+}

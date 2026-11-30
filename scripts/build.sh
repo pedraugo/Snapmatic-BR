@@ -9,6 +9,8 @@
 #   src/tiles/                 ->  dist/tiles/   (symlink, the deploy follows it)
 #   public/                    ->  dist/public/  (without the .psd source)
 #
+# Nothing else in the repository is published: tests/ and scripts/ stay out of dist/.
+#
 # Preview the result with: python3 -m http.server 8000 -d dist
 set -eu
 
