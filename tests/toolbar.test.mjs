@@ -1,4 +1,5 @@
-// Toolbar: the theme button. Headless Chrome reports a light device, so the page opens light.
+// Toolbar: the layers switched on, and the theme button. Headless Chrome reports a light device,
+// so the page opens light.
 
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
@@ -12,6 +13,43 @@ before(async () => {
 });
 
 after(() => site.close());
+
+// Runs in the page: the layers whose buttons are pressed, and how many pins are on the map.
+function readLayers() {
+  return {
+    pressed: [...document.querySelectorAll('[data-layer][aria-pressed="true"]')].map(
+      (button) => button.dataset.layer,
+    ),
+    pins: document.querySelectorAll(".pin").length,
+    cardPins: document.querySelectorAll(".pin--cards").length,
+  };
+}
+
+test("a first visit opens with the cards layer switched on, and no other", async () => {
+  const layers = await site.visit("/", readLayers);
+
+  assert.deepEqual(layers.pressed, ["cards"]);
+  assert.ok(layers.cardPins > 0, "the cards' pins are on the map");
+  assert.equal(layers.pins, layers.cardPins, "and they are the only pins there");
+});
+
+test("a visitor who switched the cards off finds them off on the next visit", async (t) => {
+  const session = await site.session();
+
+  t.after(() => session.close());
+
+  const off = await session.visit(
+    "/",
+    `() => {
+      document.querySelector('[data-layer="cards"]').click();
+
+      return (${readLayers})();
+    }`,
+  );
+
+  assert.deepEqual(off, { pressed: [], pins: 0, cardPins: 0 });
+  assert.deepEqual(await session.visit("/", readLayers), off);
+});
 
 // Runs in the page: the theme the root names, what the button offers, and the colours on screen.
 function readTheme() {
