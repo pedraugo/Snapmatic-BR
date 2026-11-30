@@ -1,6 +1,9 @@
 # macOS
 .DS_Store
 
+# Editor
+.vscode/
+
 # Dependencies and build output
 node_modules/
 dist/

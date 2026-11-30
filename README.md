@@ -8,11 +8,11 @@ A página abre um mapa interativo do jogo com [Leaflet](https://leafletjs.com/),
 
 Níveis de zoom do mapa:
 
-| Zoom  | Origem                                        |
-| ----- | --------------------------------------------- |
-| 0 a 5 | Tiles originais                               |
-| 6 e 7 | Ampliados por IA a partir do zoom 5           |
-| 8     | Zoom 7 esticado pelo navegador (sem tiles)    |
+| Zoom  | Origem                                     |
+| ----- | ------------------------------------------ |
+| 0 a 5 | Tiles originais                            |
+| 6 e 7 | Ampliados por IA a partir do zoom 5        |
+| 8     | Zoom 7 esticado pelo navegador (sem tiles) |
 
 ## Estrutura
 

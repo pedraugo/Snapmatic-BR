@@ -1,0 +1,11 @@
+# Build output and dependencies (also in .gitignore)
+dist/
+node_modules/
+package-lock.json
+
+# Map tiles and image backups: nothing to format, and far too many files to walk
+src/tiles/
+src/backups/
+
+# Pin positions: data kept one pin per line
+src/assets/
