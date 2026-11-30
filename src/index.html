@@ -201,11 +201,16 @@
       </div>
     </nav>
 
-    <!-- aria-current marks the view on screen: script.js moves it while the profile is open. -->
+    <!-- aria-current marks the view on screen: script.js moves it while the trophies or the
+         profile are open. -->
     <nav class="navbar" aria-label="Navegação principal">
       <button type="button" class="navbar__button" data-action="map" aria-current="page">
         <i class="ph ph-map-trifold" aria-hidden="true"></i>
         <span class="navbar__label">Mapa</span>
+      </button>
+      <button type="button" class="navbar__button" data-action="trophies" aria-haspopup="dialog">
+        <i class="ph ph-trophy" aria-hidden="true"></i>
+        <span class="navbar__label">Troféus</span>
       </button>
       <button type="button" class="navbar__button" data-action="share">
         <i class="ph ph-share-network" aria-hidden="true"></i>
@@ -216,6 +221,22 @@
         <span class="navbar__label">Perfil</span>
       </button>
     </nav>
+
+    <dialog class="modal" id="trophies" aria-labelledby="trophies-title">
+      <form class="modal__header" method="dialog">
+        <h2 class="modal__title" id="trophies-title">Troféus</h2>
+        <button class="modal__close" aria-label="Fechar">
+          <i class="ph ph-x" aria-hidden="true"></i>
+        </button>
+      </form>
+      <!-- Both filled by script.js, from assets/trophies.js, the first time the modal opens. -->
+      <p class="trophy-summary" id="trophies-summary"></p>
+      <ul class="trophy-list" id="trophies-list"></ul>
+      <p class="modal__hint">
+        Lista de lançamento do PS5. Os troféus marcados como ocultos ficam escondidos no console até
+        serem ganhos.
+      </p>
+    </dialog>
 
     <dialog class="modal" id="profile" aria-labelledby="profile-title">
       <form class="modal__header" method="dialog">
@@ -244,6 +265,7 @@
     <script src="assets/treasures.js"></script>
     <script src="assets/animals.js"></script>
     <script src="assets/ramps.js"></script>
+    <script src="assets/trophies.js"></script>
     <script src="../public/script.js"></script>
   </body>
 </html>

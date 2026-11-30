@@ -317,20 +317,70 @@ function renderProgress() {
   profileProgress.replaceChildren(...[total, ...rows].map(progressRow));
 }
 
-// A click that lands on the dialog element itself is a click on the backdrop.
-profileDialog.addEventListener("click", (event) => {
-  if (event.target === profileDialog) {
-    profileDialog.close();
-  }
-});
+// Trophies modal: the PS5 list, TROPHIES, from assets/trophies.js.
+const trophiesDialog = document.querySelector("#trophies");
+const trophiesSummary = document.querySelector("#trophies-summary");
+const trophiesList = document.querySelector("#trophies-list");
 
-// Navbar. Mapa is the view on screen until the profile opens over it.
+// The grades from the rarest down, each with the name it goes by in Portuguese.
+const TROPHY_GRADES = { platinum: "Platina", gold: "Ouro", silver: "Prata", bronze: "Bronze" };
+
+function trophyRow({ name, grade, description, hidden }) {
+  const row = document.createElement("li");
+
+  row.className = `trophy trophy--${grade}`;
+  row.innerHTML = `
+    <i class="ph-fill ph-trophy" aria-hidden="true"></i>
+    <span class="trophy__name"></span>
+    <span class="trophy__grade">${TROPHY_GRADES[grade]}</span>
+    <p class="trophy__description"></p>`;
+
+  row.querySelector(".trophy__name").textContent = name;
+  row.querySelector(".trophy__description").textContent = description;
+
+  if (hidden) {
+    const tag = document.createElement("span");
+
+    tag.className = "trophy__tag";
+    tag.textContent = "Oculto";
+    row.querySelector(".trophy__name").append(tag);
+  }
+
+  return row;
+}
+
+function renderTrophies() {
+  // The list never changes, so it is written once, the first time the modal opens.
+  if (trophiesList.childElementCount) {
+    return;
+  }
+
+  const total = document.createElement("span");
+
+  total.textContent = `${TROPHIES.length} troféus`;
+
+  const grades = Object.entries(TROPHY_GRADES).map(([grade, label]) => {
+    const count = TROPHIES.filter((trophy) => trophy.grade === grade).length;
+    const item = document.createElement("span");
+
+    item.className = `trophy--${grade}`;
+    item.innerHTML = `<i class="ph-fill ph-trophy" aria-hidden="true"></i>${count} ${label}`;
+
+    return item;
+  });
+
+  trophiesSummary.replaceChildren(total, ...grades);
+  trophiesList.replaceChildren(...TROPHIES.map(trophyRow));
+}
+
+// Navbar. Mapa is the view on screen until the trophies or the profile open over it.
 const mapTab = document.querySelector('[data-action="map"]');
+const trophiesTab = document.querySelector('[data-action="trophies"]');
 const shareTab = document.querySelector('[data-action="share"]');
 const profileTab = document.querySelector('[data-action="profile"]');
 
 function setCurrentTab(current) {
-  for (const tab of [mapTab, profileTab]) {
+  for (const tab of [mapTab, trophiesTab, profileTab]) {
     if (tab === current) {
       tab.setAttribute("aria-current", "page");
     } else {
@@ -342,13 +392,28 @@ function setCurrentTab(current) {
 // Mapa is already on screen whenever it can be clicked, so it goes back to the whole map.
 mapTab.addEventListener("click", () => map.fitBounds(bounds));
 
+trophiesTab.addEventListener("click", () => {
+  renderTrophies();
+  trophiesDialog.showModal();
+  setCurrentTab(trophiesTab);
+});
+
 profileTab.addEventListener("click", () => {
   renderProgress();
   profileDialog.showModal();
   setCurrentTab(profileTab);
 });
 
-profileDialog.addEventListener("close", () => setCurrentTab(mapTab));
+for (const dialog of [trophiesDialog, profileDialog]) {
+  // A click that lands on the dialog element itself is a click on the backdrop.
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) {
+      dialog.close();
+    }
+  });
+
+  dialog.addEventListener("close", () => setCurrentTab(mapTab));
+}
 
 // Share: the system share sheet where the browser has one, the clipboard elsewhere.
 const shareLabel = shareTab.querySelector(".navbar__label");

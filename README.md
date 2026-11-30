@@ -38,6 +38,6 @@ src/
   sitemap.xml    Sitemap
   llms.txt       Resumo do site para modelos de linguagem
   CNAME          Domínio do site (snapmatic.com.br)
-  assets/        Imagem do mapa em arquivo único (map.jxl) e posições dos pins (um .js por camada)
+  assets/        Imagem do mapa em arquivo único (map.jxl), posições dos pins (um .js por camada) e lista de troféus
   tiles/         Tiles do mapa em {z}/{x}/{y}.jpg
 ```

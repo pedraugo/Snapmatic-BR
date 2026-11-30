@@ -10,7 +10,7 @@ O site é estático e tem uma única página. Não há conta, login nem servidor
 
 ## Páginas
 
-- [Mapa interativo](https://snapmatic.com.br/): o mapa do jogo em Leaflet, com zoom de 0 a 8 e as camadas de pins ligadas e desligadas pela barra lateral. A barra inferior leva ao mapa inteiro, ao compartilhamento do link e ao perfil com o progresso.
+- [Mapa interativo](https://snapmatic.com.br/): o mapa do jogo em Leaflet, com zoom de 0 a 8 e as camadas de pins ligadas e desligadas pela barra lateral. A barra inferior leva ao mapa inteiro, à lista de troféus do PS5, ao compartilhamento do link e ao perfil com o progresso.
 
 ## Dados
 
@@ -23,6 +23,10 @@ Cada camada é um arquivo JavaScript que define uma lista de objetos `{ name, la
 - [Tesouros de Kenton](https://snapmatic.com.br/assets/treasures.js): posições dos tesouros dos pontos de mergulho do Kenton, na constante `TREASURES`.
 - [Animais e pontos de caça](https://snapmatic.com.br/assets/animals.js): posições dos pontos de caça e dos animais únicos, na constante `ANIMALS`.
 - [Rampas de salto](https://snapmatic.com.br/assets/ramps.js): posições das rampas dos saltos de acrobacia (stunt jumps), na constante `RAMPS`.
+
+A lista de troféus fica em outro arquivo, sem posições:
+
+- [Troféus do PS5](https://snapmatic.com.br/assets/trophies.js): os 55 troféus da lista de lançamento, na constante `TROPHIES`, cada um com `name` (nome oficial em inglês), `grade` (platinum, gold, silver ou bronze), `description` (descrição traduzida para o português) e `hidden` nos que o console mantém ocultos.
 
 `lat` e `lon` são as coordenadas do Leaflet neste mapa, não coordenadas geográficas: `lon` vai de 0 a 531,25 (oeste a leste) e `lat` de -687,5 a 0 (sul a norte). Para converter coordenadas do jogo (`X`, `Y`): `lon = (X + 12000) / 32` e `lat = (Y - 12000) / 32`.
 
