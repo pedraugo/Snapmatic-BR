@@ -157,3 +157,25 @@ test("the dark theme dims the map's tiles and its ocean, and leaves the pins alo
   assert.equal(dark.ocean, "rgb(0, 59, 92)");
   assert.equal(dark.pins, "none");
 });
+
+test("crowded pins gather into bubbles that count them, and stand alone from zoom 6", async () => {
+  const clusters = await site.visit("/", async ({ wait }) => {
+    const bubbles = [...document.querySelectorAll(".pin-cluster")];
+    const counted = bubbles.reduce((sum, bubble) => sum + Number(bubble.textContent), 0);
+    const alone = document.querySelectorAll(".pin").length;
+
+    map.setZoom(6, { animate: false });
+    await wait(300);
+
+    return {
+      bubbles: bubbles.length,
+      shown: counted + alone,
+      cards: CARDS.length,
+      bubblesAtSix: document.querySelectorAll(".pin-cluster").length,
+    };
+  });
+
+  assert.ok(clusters.bubbles > 0, "the whole map shows bubbles");
+  assert.equal(clusters.shown, clusters.cards, "bubbles and lone pins add up to every card");
+  assert.equal(clusters.bubblesAtSix, 0, "no bubbles from zoom 6 on");
+});

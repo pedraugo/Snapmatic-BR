@@ -44,6 +44,31 @@ for file in index.html manifest.json; do
   sed 's#\.\./public/#public/#g' "$ROOT/src/$file" > "$DIST/$file"
 done
 
+# Cache busting. GitHub Pages serves every file with a 10-minute cache that cannot be changed, so a
+# visitor could get the new page with last deploy's styles or scripts. Each stylesheet and script
+# the page loads is linked with ?v= and a hash of its content: a file that changed gets a new
+# address, which no browser has cached, and one that did not keeps its address and its cache.
+hash_of() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | cut -c1-10
+  else
+    shasum -a 256 "$1" | cut -c1-10
+  fi
+}
+
+for path in "$DIST"/public/style.css "$DIST"/public/script.js "$DIST"/assets/*.js; do
+  file=${path#"$DIST/"}
+  version=$(hash_of "$path")
+  sed -E "s#(src|href)=\"$file\"#\1=\"$file?v=$version\"#" "$DIST/index.html" > "$DIST/index.html.tmp"
+  mv "$DIST/index.html.tmp" "$DIST/index.html"
+done
+
+# Every stylesheet and script of the site's own must have its version by now.
+if grep -nE '(src|href)="(public|assets)/[^"]+\.(css|js)"' "$DIST/index.html"; then
+  echo "build: the files above were left without a version" >&2
+  exit 1
+fi
+
 # Any other "../" would point outside the published site.
 if grep -n '\.\./' "$DIST/index.html" "$DIST/manifest.json" "$DIST/public/script.js" "$DIST/public/style.css"; then
   echo "build: the paths above leave the site root" >&2

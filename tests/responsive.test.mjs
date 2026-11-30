@@ -189,7 +189,17 @@ for (const device of DEVICES) {
       const popup = await visit("/", async ({ wait }) => {
         const card = CARDS[0];
 
-        map.setView([card.lat, card.lon], 6, { animate: false });
+        // Zoom first, then move: the cluster group does not lay its pins out again when both change in
+
+        // one jump without animation, as the tests make them.
+
+        map.setZoom(6, { animate: false });
+
+        await new Promise((done) => setTimeout(done, 300));
+
+        map.panTo([card.lat, card.lon], { animate: false });
+
+        await new Promise((done) => setTimeout(done, 300));
 
         const middle = document.querySelector("#map").getBoundingClientRect();
         const pin = [...document.querySelectorAll(".pin--cards")].find((element) => {

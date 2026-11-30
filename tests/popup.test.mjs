@@ -16,7 +16,7 @@ after(() => site.close());
 
 // Runs in the page: switches on the layer named, brings the map to its first pin, and clicks it.
 // Leaflet draws only the pins on screen, and the one clicked is the one in the middle.
-function clickFirstPin(id, list) {
+async function clickFirstPin(id, list) {
   for (const button of document.querySelectorAll("[data-layer]")) {
     const on = button.getAttribute("aria-pressed") === "true";
 
@@ -27,7 +27,17 @@ function clickFirstPin(id, list) {
 
   const spot = list[0];
 
-  map.setView([spot.lat, spot.lon], 6, { animate: false });
+  // Zoom first, then move: the cluster group does not lay its pins out again when both change in
+
+  // one jump without animation, as the tests make them.
+
+  map.setZoom(6, { animate: false });
+
+  await new Promise((done) => setTimeout(done, 300));
+
+  map.panTo([spot.lat, spot.lon], { animate: false });
+
+  await new Promise((done) => setTimeout(done, 300));
 
   const middle = document.querySelector("#map").getBoundingClientRect();
   const pin = [...document.querySelectorAll(`.pin--${id}`)].find((element) => {
@@ -69,8 +79,8 @@ function readPopup() {
   };
 }
 
-const openAndRead = (id, list) => `() => {
-  (${clickFirstPin})("${id}", ${list});
+const openAndRead = (id, list) => `async () => {
+  await (${clickFirstPin})("${id}", ${list});
 
   return (${readPopup})();
 }`;
@@ -114,7 +124,7 @@ test("Fechar closes the popup and marks nothing", async () => {
   const closed = await site.visit(
     "/",
     `async ({ wait }) => {
-      (${clickFirstPin})("cards", CARDS);
+      await (${clickFirstPin})("cards", CARDS);
       document.querySelector('[data-popup="close"]').click();
       await wait(400); // Leaflet fades the popup out before taking it away
 
@@ -131,7 +141,7 @@ test("Item obtido marks the item as found and closes the popup; it opens again a
   t.after(() => session.close());
 
   const press = `async ({ wait }) => {
-    (${clickFirstPin})("cards", CARDS);
+    await (${clickFirstPin})("cards", CARDS);
     document.querySelector('[data-popup="found"]').click();
     await wait(400); // Leaflet fades the popup out before taking it away
 
@@ -162,7 +172,17 @@ test("a pin's tooltip is 140px wide at most, and a long name wraps", async () =>
     // The longest card name, so the tooltip has to wrap.
     const card = CARDS.reduce((long, each) => (each.name.length > long.name.length ? each : long));
 
-    map.setView([card.lat, card.lon], 6, { animate: false });
+    // Zoom first, then move: the cluster group does not lay its pins out again when both change in
+
+    // one jump without animation, as the tests make them.
+
+    map.setZoom(6, { animate: false });
+
+    await new Promise((done) => setTimeout(done, 300));
+
+    map.panTo([card.lat, card.lon], { animate: false });
+
+    await new Promise((done) => setTimeout(done, 300));
 
     const middle = document.querySelector("#map").getBoundingClientRect();
     const pin = [...document.querySelectorAll(".pin--cards")].find((element) => {
@@ -200,7 +220,7 @@ test("as the popup opens, the map centres pin and popup on the screen", async ()
 
       map.panTo = (place, options) => panTo.call(map, place, { ...options, animate: false });
 
-      (${clickFirstPin})("cards", CARDS);
+      await (${clickFirstPin})("cards", CARDS);
       await wait(100);
 
       const frame = document.querySelector("#map").getBoundingClientRect();
