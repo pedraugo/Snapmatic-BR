@@ -69,6 +69,27 @@ test("the gauge fills with what has been earned", async (t) => {
   assert.equal(gauge.filled, `${share} 100`);
 });
 
+test("the footer says who made the site, with a link to their GitHub", async () => {
+  const footer = await site.visit("/?page=profile", () => {
+    const element = document.querySelector("#profile .page__footer");
+    const link = element.querySelector("a");
+
+    return {
+      text: element.textContent.replace(/\s+/g, " ").trim(),
+      linked: link.textContent,
+      href: link.href,
+      last: element === document.querySelector("#profile .page__panel").lastElementChild,
+    };
+  });
+
+  assert.deepEqual(footer, {
+    text: "Desenvolvido por Pedraugo",
+    linked: "Pedraugo",
+    href: "https://github.com/pedraugo",
+    last: true,
+  });
+});
+
 test("the name typed in is remembered", async (t) => {
   const session = await site.session();
 

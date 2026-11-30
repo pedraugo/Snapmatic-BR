@@ -112,7 +112,34 @@
       <p class="noscript">O Snapmatic.com.br precisa de JavaScript para funcionar.</p>
     </noscript>
 
-    <div id="map"></div>
+    <!-- The pin is shown on Compartilhar alone. It stands still in the middle of the map, which
+         moves under it: its tip is on the place the address names. -->
+    <div id="map">
+      <i class="share-pin ph-fill ph-map-pin" aria-hidden="true" hidden></i>
+    </div>
+
+    <!-- Shown on Compartilhar alone, across the top of the map: the link to the place under the
+         pin, a button that copies it and one that sends it by WhatsApp. script.js keeps the link
+         and the message up to date as the map moves. -->
+    <div class="share" hidden>
+      <input
+        class="share__link"
+        id="share-link"
+        type="text"
+        readonly
+        aria-label="Link desta localização"
+      />
+      <button type="button" class="share__copy" id="share-copy">Copiar</button>
+      <a
+        class="share__send"
+        id="share-send"
+        target="_blank"
+        rel="noopener"
+        aria-label="Enviar pelo WhatsApp"
+      >
+        <i class="ph ph-share-network" aria-hidden="true"></i>
+      </a>
+    </div>
 
     <nav class="toolbar" aria-label="Controles do mapa">
       <button
@@ -309,6 +336,10 @@
           Clique em um pin no mapa para marcá-lo como encontrado, ou em um troféu para marcá-lo como
           ganho. O progresso fica salvo neste navegador.
         </p>
+        <footer class="page__footer">
+          Desenvolvido por
+          <a href="https://github.com/pedraugo" target="_blank" rel="noopener">Pedraugo</a>
+        </footer>
       </div>
     </section>
 

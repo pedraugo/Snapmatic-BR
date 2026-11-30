@@ -78,11 +78,27 @@ function saveView() {
   }
 }
 
-// A first visit, or one with nothing usable stored, opens on the whole map.
-const storedView = loadView();
+// The place a link from Compartilhar names, as ?lat=&lon=&zoom= in the address, or null when the
+// address names none.
+function sharedView() {
+  const address = new URLSearchParams(location.search);
+  const [lat, lon, zoom] = ["lat", "lon", "zoom"].map((key) =>
+    address.get(key) ? Number(address.get(key)) : NaN,
+  );
 
-if (storedView) {
-  map.setView(storedView.center, storedView.zoom);
+  if ([lat, lon, zoom].every(Number.isFinite) && maxBounds.contains([lat, lon])) {
+    return { center: [lat, lon], zoom };
+  }
+
+  return null;
+}
+
+// A shared place comes before the view remembered. A first visit, or one with nothing usable
+// stored, opens on the whole map.
+const openingView = sharedView() ?? loadView();
+
+if (openingView) {
+  map.setView(openingView.center, openingView.zoom);
 } else {
   map.fitBounds(bounds);
 }
@@ -561,10 +577,15 @@ function renderTrophies() {
 
 // Views. The navbar swaps what fills the screen above it, one view for each of its buttons:
 //   map       the map with its toolbar and the pins of the layers switched on
-//   share     the map alone, with no toolbar and no pins
+//   share     the map alone, with no toolbar and no pins, and a pin standing in its middle
 //   trophies  the trophies page, in place of the map
 //   profile   the profile page, in place of the map
 const mapElement = document.querySelector("#map");
+const sharePin = document.querySelector(".share-pin");
+const shareBar = document.querySelector(".share");
+const shareLink = document.querySelector("#share-link");
+const shareCopy = document.querySelector("#share-copy");
+const shareSend = document.querySelector("#share-send");
 const toolbar = document.querySelector(".toolbar");
 const tabs = document.querySelectorAll(".navbar__button");
 const pages = {
@@ -586,6 +607,12 @@ function viewFromAddress() {
   return known ? view : "map";
 }
 
+// On Compartilhar the address also names the place under the pin, so the link can be handed on:
+//   ?page=share&lat=-252.653&lon=84.909&zoom=5&name=Lucia
+// lat and lon are the middle of the map, to the three decimals the pins are written in, and zoom is
+// the map's. name is the one typed in on the profile, and is left out while there is none.
+const SHARE_PARAMS = ["lat", "lon", "zoom", "name"];
+
 // The current address with its ?page= set to the view, or dropped for the map.
 function addressOf(view) {
   const url = new URL(location.href);
@@ -596,14 +623,101 @@ function addressOf(view) {
     url.searchParams.set(PAGE_PARAM, view);
   }
 
+  for (const param of SHARE_PARAMS) {
+    url.searchParams.delete(param);
+  }
+
+  if (view === "share") {
+    const { lat, lon, zoom } = placeOnScreen();
+    const name = profileName.value.trim();
+
+    url.searchParams.set("lat", lat);
+    url.searchParams.set("lon", lon);
+    url.searchParams.set("zoom", zoom);
+
+    if (name) {
+      url.searchParams.set("name", name);
+    }
+  }
+
   return url;
 }
+
+// The place under the pin. Leaflet sets the map down on whole pixels, so a place the map was sent to
+// reads back a hair off: -300 comes back as -300.031. While the map is within a pixel of the place
+// the address names, that place is given as it is written there, and a link opened is the same link
+// when handed on.
+function placeOnScreen() {
+  const { lat, lng } = map.getCenter();
+  const zoom = map.getZoom();
+  const named = sharedView();
+  const pixel = 1 / 2 ** zoom; // what one pixel of the screen spans in the map's coordinates
+
+  if (
+    named &&
+    named.zoom === zoom &&
+    Math.abs(named.center[0] - lat) <= pixel &&
+    Math.abs(named.center[1] - lng) <= pixel
+  ) {
+    return { lat: named.center[0], lon: named.center[1], zoom };
+  }
+
+  return { lat: Number(lat.toFixed(3)), lon: Number(lng.toFixed(3)), zoom };
+}
+
+// The share bar: the visitor's own link to the place on screen, and the WhatsApp message that
+// carries it. The message opens with the profile's name when there is one. The link is the address
+// with nothing in it but the view and the place: whatever else the address carries stays behind.
+function updateShareBar() {
+  const address = addressOf("share");
+  const clean = new URL(address.pathname, address.origin);
+
+  for (const param of [PAGE_PARAM, ...SHARE_PARAMS]) {
+    if (address.searchParams.has(param)) {
+      clean.searchParams.set(param, address.searchParams.get(param));
+    }
+  }
+
+  const link = clean.href;
+  const name = profileName.value.trim();
+  const opening = name
+    ? `O ${name} está compartilhando essa localização com você`
+    : "Estou compartilhando essa localização com você";
+
+  shareLink.value = link;
+  shareSend.href = `https://wa.me/?text=${encodeURIComponent(`${opening}\n\n${link}`)}`;
+}
+
+// Copiar: the link goes to the clipboard, and the button says so for a moment.
+const COPIED_FOR = 2000; // milliseconds
+let copiedTimer;
+
+shareCopy.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(shareLink.value);
+  } catch {
+    // No clipboard here, or no leave to write to it: the link is selected, ready to copy by hand.
+    shareLink.select();
+    return;
+  }
+
+  shareCopy.textContent = "Copiado";
+  clearTimeout(copiedTimer);
+  copiedTimer = setTimeout(() => {
+    shareCopy.textContent = "Copiar";
+  }, COPIED_FOR);
+});
+
+// A press on the link selects all of it.
+shareLink.addEventListener("focus", () => shareLink.select());
 
 function showView(view) {
   const showsMap = view === "map" || view === "share";
 
   currentView = view;
   mapElement.hidden = !showsMap;
+  sharePin.hidden = view !== "share";
+  shareBar.hidden = view !== "share";
   toolbar.hidden = view !== "map";
 
   for (const [name, page] of Object.entries(pages)) {
@@ -637,6 +751,11 @@ function showView(view) {
     map.invalidateSize();
     updateLayerList();
   }
+
+  // After the map has measured itself, so the bar's link names the place as it is on screen.
+  if (view === "share") {
+    updateShareBar();
+  }
 }
 
 for (const tab of tabs) {
@@ -655,13 +774,45 @@ for (const tab of tabs) {
     }
 
     showView(view);
+
+    // The entry was written before the map came on screen: now that it has measured itself, the
+    // address is written again, to name the place exactly as the share bar does.
+    if (view === "share") {
+      history.replaceState(null, "", addressOf("share"));
+    }
   });
 }
 
-// Back and forward move between the views already visited.
-window.addEventListener("popstate", () => showView(viewFromAddress()));
+// While Compartilhar is on screen the address follows the map, so it always names the place under
+// the pin. The history entry is rewritten, not added to: moving the map is not a step to go back
+// through.
+map.on("moveend", () => {
+  if (currentView === "share") {
+    history.replaceState(null, "", addressOf("share"));
+    updateShareBar();
+  }
+});
+
+// Back and forward move between the views already visited. Back on Compartilhar, the map returns
+// to the place that entry's address names.
+window.addEventListener("popstate", () => {
+  const view = viewFromAddress();
+  const place = sharedView();
+
+  showView(view);
+
+  if (view === "share" && place) {
+    map.setView(place.center, place.zoom, { animate: false });
+  }
+});
 
 // A link with ?page= opens on that view.
 if (viewFromAddress() !== "map") {
   showView(viewFromAddress());
+}
+
+// Compartilhar opened by a link that names no place: the address is completed with the place on
+// screen. One that does name a place is left as it came, whoever's name it carries.
+if (currentView === "share" && !sharedView()) {
+  history.replaceState(null, "", addressOf("share"));
 }
