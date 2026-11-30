@@ -3,12 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Snapmatic | Mapa interativo do GTA VI</title>
+    <title>Snapmatic.com.br</title>
     <meta
       name="description"
       content="Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI."
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#2f90b0" />
     <link rel="canonical" href="https://snapmatic.com.br/" />
     <link rel="icon" type="image/png" href="../public/favicon.png" />
@@ -20,7 +21,7 @@
     <meta property="og:site_name" content="Snapmatic" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:url" content="https://snapmatic.com.br/" />
-    <meta property="og:title" content="Snapmatic | Mapa interativo do GTA VI" />
+    <meta property="og:title" content="Snapmatic.com.br" />
     <meta
       property="og:description"
       content="Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI."
@@ -31,12 +32,12 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Mapa do GTA VI com pins de colecionáveis ao lado do logo do Snapmatic"
+      content="Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI."
     />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Snapmatic | Mapa interativo do GTA VI" />
+    <meta name="twitter:title" content="Snapmatic.com.br" />
     <meta
       name="twitter:description"
       content="Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI."
@@ -44,7 +45,7 @@
     <meta name="twitter:image" content="https://snapmatic.com.br/public/og.jpg" />
     <meta
       name="twitter:image:alt"
-      content="Mapa do GTA VI com pins de colecionáveis ao lado do logo do Snapmatic"
+      content="Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI."
     />
 
     <script type="application/ld+json">
@@ -86,30 +87,17 @@
     <link rel="stylesheet" href="../public/style.css" />
   </head>
   <body>
-    <h1 class="visually-hidden">Snapmatic: mapa interativo do GTA VI</h1>
+    <h1 class="visually-hidden">Snapmatic.com.br</h1>
     <noscript>
-      <p class="noscript">O mapa interativo do Snapmatic precisa de JavaScript para funcionar.</p>
+      <p class="noscript">O Snapmatic.com.br precisa de JavaScript para funcionar.</p>
     </noscript>
 
     <div id="map"></div>
 
-    <nav class="navbar" aria-label="Controles do mapa">
+    <nav class="toolbar" aria-label="Controles do mapa">
       <button
         type="button"
-        class="navbar__button"
-        data-action="profile"
-        data-tooltip="Perfil"
-        aria-label="Perfil"
-        aria-haspopup="dialog"
-      >
-        <i class="ph ph-user" aria-hidden="true"></i>
-      </button>
-
-      <span class="navbar__divider" aria-hidden="true"></span>
-
-      <button
-        type="button"
-        class="navbar__button"
+        class="toolbar__button"
         data-action="zoom-in"
         data-tooltip="Ampliar"
         aria-label="Ampliar"
@@ -118,20 +106,29 @@
       </button>
       <button
         type="button"
-        class="navbar__button"
+        class="toolbar__button"
         data-action="zoom-out"
         data-tooltip="Reduzir"
         aria-label="Reduzir"
       >
         <i class="ph ph-magnifying-glass-minus" aria-hidden="true"></i>
       </button>
+      <button
+        type="button"
+        class="toolbar__button"
+        data-action="fit"
+        data-tooltip="Ajustar"
+        aria-label="Ajustar"
+      >
+        <i class="ph ph-frame-corners" aria-hidden="true"></i>
+      </button>
 
-      <span class="navbar__divider" aria-hidden="true"></span>
+      <span class="toolbar__divider" aria-hidden="true"></span>
 
       <!-- aria-pressed is the initial state of each layer: "true" shows its pins on load. -->
       <button
         type="button"
-        class="navbar__button"
+        class="toolbar__button"
         data-layer="cards"
         data-tooltip="Cartas colecionáveis"
         aria-label="Cartas colecionáveis"
@@ -141,7 +138,7 @@
       </button>
       <button
         type="button"
-        class="navbar__button"
+        class="toolbar__button"
         data-layer="meditation"
         data-tooltip="Pontos de meditação"
         aria-label="Pontos de meditação"
@@ -151,7 +148,7 @@
       </button>
       <button
         type="button"
-        class="navbar__button"
+        class="toolbar__button"
         data-layer="magazines"
         data-tooltip="Revistas, livros e quadrinhos"
         aria-label="Revistas, livros e quadrinhos"
@@ -161,13 +158,29 @@
       </button>
       <button
         type="button"
-        class="navbar__button"
+        class="toolbar__button"
         data-layer="underwater"
         data-tooltip="Descobertas subaquáticas"
         aria-label="Descobertas subaquáticas"
         aria-pressed="false"
       >
         <i class="ph ph-treasure-chest" aria-hidden="true"></i>
+      </button>
+    </nav>
+
+    <!-- aria-current marks the view on screen: script.js moves it while the profile is open. -->
+    <nav class="navbar" aria-label="Navegação principal">
+      <button type="button" class="navbar__button" data-action="map" aria-current="page">
+        <i class="ph ph-map-trifold" aria-hidden="true"></i>
+        <span class="navbar__label">Mapa</span>
+      </button>
+      <button type="button" class="navbar__button" data-action="share">
+        <i class="ph ph-share-network" aria-hidden="true"></i>
+        <span class="navbar__label" aria-live="polite">Compartilhar</span>
+      </button>
+      <button type="button" class="navbar__button" data-action="profile" aria-haspopup="dialog">
+        <i class="ph ph-user" aria-hidden="true"></i>
+        <span class="navbar__label">Perfil</span>
       </button>
     </nav>
 

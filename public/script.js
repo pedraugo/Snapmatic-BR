@@ -5,7 +5,7 @@ const MAX_ZOOM = 8;
 const MAP_WIDTH = 68000; // map size in pixels at NATIVE_ZOOM
 const MAP_HEIGHT = 88000;
 
-// Pin layers toggled from the navbar. CARDS, MEDITATION, MAGAZINES and UNDERWATER
+// Pin layers toggled from the toolbar. CARDS, MEDITATION, MAGAZINES and UNDERWATER
 // come from the files of the same name in assets/, loaded before this script.
 // Each is a list of { name, lat, lon } in Leaflet's own coordinates for this map,
 // the same ones a click event reports in `latlng`.
@@ -21,7 +21,7 @@ const map = L.map("map", {
   minZoom: 0,
   maxZoom: MAX_ZOOM,
   zoomSnap: 0.5,
-  zoomControl: false, // replaced by the navbar buttons
+  zoomControl: false, // replaced by the toolbar buttons
   attributionControl: false,
 });
 
@@ -45,9 +45,13 @@ map.setMaxBounds(bounds.pad(0.25));
 // Zoom buttons.
 const zoomInButton = document.querySelector('[data-action="zoom-in"]');
 const zoomOutButton = document.querySelector('[data-action="zoom-out"]');
+const fitButton = document.querySelector('[data-action="fit"]');
+
+const FIT_DURATION = 1; // seconds the map takes to fly back out to the whole map
 
 zoomInButton.addEventListener("click", () => map.zoomIn());
 zoomOutButton.addEventListener("click", () => map.zoomOut());
+fitButton.addEventListener("click", () => map.flyToBounds(bounds, { duration: FIT_DURATION }));
 
 function updateZoomButtons() {
   zoomInButton.disabled = map.getZoom() >= map.getMaxZoom();
@@ -197,14 +201,70 @@ function renderProgress() {
   profileProgress.replaceChildren(...[total, ...rows].map(progressRow));
 }
 
-document.querySelector('[data-action="profile"]').addEventListener("click", () => {
-  renderProgress();
-  profileDialog.showModal();
-});
-
 // A click that lands on the dialog element itself is a click on the backdrop.
 profileDialog.addEventListener("click", (event) => {
   if (event.target === profileDialog) {
     profileDialog.close();
+  }
+});
+
+// Navbar. Mapa is the view on screen until the profile opens over it.
+const mapTab = document.querySelector('[data-action="map"]');
+const shareTab = document.querySelector('[data-action="share"]');
+const profileTab = document.querySelector('[data-action="profile"]');
+
+function setCurrentTab(current) {
+  for (const tab of [mapTab, profileTab]) {
+    if (tab === current) {
+      tab.setAttribute("aria-current", "page");
+    } else {
+      tab.removeAttribute("aria-current");
+    }
+  }
+}
+
+// Mapa is already on screen whenever it can be clicked, so it goes back to the whole map.
+mapTab.addEventListener("click", () => map.fitBounds(bounds));
+
+profileTab.addEventListener("click", () => {
+  renderProgress();
+  profileDialog.showModal();
+  setCurrentTab(profileTab);
+});
+
+profileDialog.addEventListener("close", () => setCurrentTab(mapTab));
+
+// Share: the system share sheet where the browser has one, the clipboard elsewhere.
+const shareLabel = shareTab.querySelector(".navbar__label");
+const shareLabelText = shareLabel.textContent;
+let shareLabelTimer;
+
+function flashShareLabel(text) {
+  shareLabel.textContent = text;
+  clearTimeout(shareLabelTimer);
+  shareLabelTimer = setTimeout(() => {
+    shareLabel.textContent = shareLabelText;
+  }, 2000);
+}
+
+shareTab.addEventListener("click", async () => {
+  const url = location.href;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: document.title, url });
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") {
+        return; // share sheet closed without choosing
+      }
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(url);
+    flashShareLabel("Link copiado");
+  } catch {
+    prompt("Copie o link:", url); // clipboard blocked: let the link be copied by hand
   }
 });

@@ -10,7 +10,7 @@ O site é estático e tem uma única página. Não há conta, login nem servidor
 
 ## Páginas
 
-- [Mapa interativo](https://snapmatic.com.br/): o mapa do jogo em Leaflet, com zoom de 0 a 8 e as camadas de pins ligadas e desligadas pela barra lateral.
+- [Mapa interativo](https://snapmatic.com.br/): o mapa do jogo em Leaflet, com zoom de 0 a 8 e as camadas de pins ligadas e desligadas pela barra lateral. A barra inferior leva ao mapa inteiro, ao compartilhamento do link e ao perfil com o progresso.
 
 ## Dados
 

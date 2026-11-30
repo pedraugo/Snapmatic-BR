@@ -1,12 +1,22 @@
 :root {
-  --ui-panel: rgba(8, 10, 14, 0.78);
-  --ui-line: rgba(255, 255, 255, 0.14);
-  --ui-text: #fff;
-  --ui-text-dim: rgba(255, 255, 255, 0.72);
+  /* Both themes are supported: the browser picks one, and draws its own widgets to match. */
+  color-scheme: light dark;
+
+  /* Light theme, the default. The dark one below replaces these four. */
+  --ui-background: oklch(98.4% 0.003 247.858);
+  --ui-foreground: #fff;
+  --ui-text: oklch(27.9% 0.041 260.031);
+  --ui-selected: oklch(96.8% 0.007 247.896);
+
+  /* Derived from the text colour, so they follow the theme on their own. */
+  --ui-line: color-mix(in oklch, var(--ui-text) 14%, transparent);
+  --ui-text-dim: color-mix(in oklch, var(--ui-text) 72%, transparent);
   --ui-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
 
-  /* Sunset gradient from the logo. */
-  --accent-stops: #6f4fc4, #c85f9c, #f9b27a;
+  /* Sunset gradient, the same in both themes. */
+  --accent-stops:
+    oklch(49.1% 0.27 292.581), oklch(66.7% 0.295 322.15), oklch(71.8% 0.202 349.761),
+    oklch(82.8% 0.189 84.429);
   --accent: linear-gradient(180deg, var(--accent-stops));
   --pin-cards: #e0528c;
   --pin-meditation: #6f4fc4;
@@ -14,11 +24,33 @@
   --pin-underwater: #2a9d5c;
 }
 
+/* Dark theme: follows the browser's setting, which follows the device's unless changed. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ui-background: #000;
+    --ui-foreground: oklch(20.8% 0.042 265.755);
+    --ui-text: #fff;
+    --ui-selected: oklch(37.2% 0.044 257.287);
+  }
+}
+
 html,
-body,
-#map {
+body {
   height: 100%;
   margin: 0;
+}
+
+/* The page is a column: the map takes the height the navbar leaves. */
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--ui-background);
+  color: var(--ui-text);
+}
+
+#map {
+  flex: 1 1 0;
+  min-height: 0;
 }
 
 /* Read by screen readers and search engines, not drawn: the page title sits here. */
@@ -41,7 +73,7 @@ body,
   place-items: center;
   margin: 0;
   padding: 24px;
-  background: #0b0d12;
+  background: var(--ui-background);
   color: var(--ui-text);
   font: 600 16px/1.5 var(--ui-font);
   text-align: center;
@@ -52,22 +84,20 @@ body,
   background: #2f90b0;
 }
 
-/* Navbar: a dark vertical strip of square icon cells, the selected cell inverted to white. */
-.navbar {
+/* Toolbar: a vertical strip of square icon cells in the foreground colour. */
+.toolbar {
   position: fixed;
   top: 16px;
   left: 16px;
   z-index: 1100; /* above every Leaflet pane and control */
   display: flex;
   flex-direction: column;
-  background: var(--ui-panel);
+  background: var(--ui-foreground);
   border-left: 2px solid var(--ui-line);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
 }
 
-.navbar__button {
+.toolbar__button {
   position: relative;
   display: grid;
   place-items: center;
@@ -84,8 +114,9 @@ body,
     color 0.12s;
 }
 
+.toolbar__button:focus-visible,
 .navbar__button:focus-visible {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--ui-selected);
   color: var(--ui-text);
   outline: 2px solid var(--ui-text);
   outline-offset: -2px;
@@ -93,39 +124,35 @@ body,
 
 /* Hover only where there is a real pointer: on touch it would stick after a tap. */
 @media (hover: hover) {
-  .navbar__button:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.14);
+  .toolbar__button:hover:not(:disabled),
+  .navbar__button:hover {
+    background: var(--ui-selected);
     color: var(--ui-text);
   }
 
-  .navbar__button:hover::after {
+  .toolbar__button:hover::after {
     opacity: 1;
   }
 }
 
-.navbar__button:disabled {
+.toolbar__button:disabled {
   cursor: default;
 }
 
 /* Dim only the icon, so a disabled button's tooltip stays readable. */
-.navbar__button:disabled i {
+.toolbar__button:disabled i {
   opacity: 0.35;
 }
 
-/* Declared after hover and focus, and matched to their specificity, so a selected cell stays white. */
-.navbar__button[aria-pressed="true"],
-.navbar__button[aria-pressed="true"]:hover,
-.navbar__button[aria-pressed="true"]:focus-visible {
-  background: var(--ui-text);
-  color: #0b0d12;
+/* A selected cell keeps the hover look for good: its accent line is what sets it apart. */
+.toolbar__button[aria-pressed="true"],
+.navbar__button[aria-current="page"] {
+  background: var(--ui-selected);
+  color: var(--ui-text);
 }
 
-.navbar__button[aria-pressed="true"]:focus-visible {
-  outline-color: #0b0d12;
-}
-
-/* Accent line beside a selected cell, covering the navbar's left border. */
-.navbar__button[aria-pressed="true"]::before {
+/* Accent line beside a selected cell, covering the toolbar's left border. */
+.toolbar__button[aria-pressed="true"]::before {
   content: "";
   position: absolute;
   top: 0;
@@ -135,19 +162,19 @@ body,
   background: var(--accent);
 }
 
-.navbar__divider {
+.toolbar__divider {
   height: 1px;
   margin: 0 12px;
   background: var(--ui-line);
 }
 
-/* Tooltips: the navbar's own and the Leaflet ones on the pins share one look. */
-.navbar__button::after,
+/* Tooltips: the toolbar's own and the Leaflet ones on the pins share one look. */
+.toolbar__button::after,
 .leaflet-tooltip.pin-tooltip {
   padding: 6px 10px;
   border: 0;
   border-radius: 0;
-  background: var(--ui-panel);
+  background: var(--ui-foreground);
   box-shadow: none;
   color: var(--ui-text);
   font: 600 11px/1 var(--ui-font);
@@ -156,7 +183,7 @@ body,
   white-space: nowrap;
 }
 
-.navbar__button::after {
+.toolbar__button::after {
   content: attr(data-tooltip);
   position: absolute;
   top: 50%;
@@ -167,12 +194,58 @@ body,
   transition: opacity 0.12s;
 }
 
-.navbar__button:focus-visible::after {
+.toolbar__button:focus-visible::after {
   opacity: 1;
 }
 
 .leaflet-tooltip.pin-tooltip::before {
-  border-top-color: var(--ui-panel);
+  border-top-color: var(--ui-foreground);
+}
+
+/* Navbar: a strip below the map, not over it, in the foreground colour. */
+.navbar {
+  display: flex;
+  flex: none;
+  background: var(--ui-foreground);
+  border-top: 2px solid var(--ui-line);
+}
+
+.navbar__button {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-text-dim);
+  font: 600 10px/1 var(--ui-font);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+
+.navbar__button i {
+  font-size: 22px;
+}
+
+/* Accent line above the current cell, covering the navbar's top border. */
+.navbar__button[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-stops));
 }
 
 /* Pins: round blips coloured by layer. */
@@ -212,7 +285,7 @@ body,
   opacity: 0.85;
 }
 
-/* Profile modal: the navbar's dark panel, centred over a dimmed map. */
+/* Profile modal: the toolbar's panel, centred over a dimmed map. */
 .modal {
   box-sizing: border-box;
   width: min(420px, calc(100vw - 32px));
@@ -221,12 +294,10 @@ body,
   border: solid;
   border-width: 2px 0 0;
   border-image: linear-gradient(90deg, var(--accent-stops)) 1;
-  background: var(--ui-panel);
+  background: var(--ui-foreground);
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
   color: var(--ui-text);
   font-family: var(--ui-font);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
 }
 
 .modal::backdrop {
@@ -263,7 +334,7 @@ body,
 
 .modal__close:hover,
 .modal__close:focus-visible {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--ui-selected);
   color: var(--ui-text);
 }
 
