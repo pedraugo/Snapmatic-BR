@@ -24,6 +24,7 @@
   --pin-underwater: #2a9d5c;
   --pin-treasures: #2a62c9;
   --pin-animals: #8a5a2c;
+  --pin-ramps: #d23b30;
 }
 
 /* Dark theme: follows the browser's setting, which follows the device's unless changed. */
@@ -361,6 +362,10 @@ body {
 
 .pin--animals {
   --pin: var(--pin-animals);
+}
+
+.pin--ramps {
+  --pin: var(--pin-ramps);
 }
 
 /* A found pin goes dark and keeps its layer colour only as a ring. */
