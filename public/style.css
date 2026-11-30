@@ -237,6 +237,17 @@ body {
   font-size: 22px;
 }
 
+/* On a phone the cells share the whole strip. On a wider screen they stop growing and gather in the middle. */
+@media (min-width: 768px) {
+  .navbar {
+    justify-content: center;
+  }
+
+  .navbar__button {
+    max-width: 128px;
+  }
+}
+
 /* Accent line above the current cell, covering the navbar's top border. */
 .navbar__button[aria-current="page"]::before {
   content: "";

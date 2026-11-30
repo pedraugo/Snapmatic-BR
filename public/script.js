@@ -30,10 +30,18 @@ const bounds = L.latLngBounds(
   map.unproject([MAP_WIDTH, 0], NATIVE_ZOOM),
 );
 
+// On a high-density screen a tile drawn at 256px shows each of its pixels over several of the
+// screen's, and looks soft. There each tile is drawn at half size instead, so every zoom asks
+// for the tiles one level deeper, and the stretching past the native tiles starts one zoom sooner.
+// Leaflet's own detectRetina does the first half only: it would ask for zoom 8 tiles, which
+// do not exist, and hide the map at the last zoom.
+const RETINA = L.Browser.retina;
+
 L.tileLayer("tiles/{z}/{x}/{y}.jpg", {
-  tileSize: 256,
+  tileSize: RETINA ? 128 : 256,
+  zoomOffset: RETINA ? 1 : 0,
   minZoom: 0,
-  maxNativeZoom: NATIVE_ZOOM,
+  maxNativeZoom: RETINA ? NATIVE_ZOOM - 1 : NATIVE_ZOOM,
   maxZoom: MAX_ZOOM,
   bounds,
   noWrap: true,
