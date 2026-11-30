@@ -11,6 +11,19 @@
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#2f90b0" />
+    <!-- The theme chosen with the toolbar button, put back before anything is drawn: without this
+         the page would open in the device's theme and switch a moment later. -->
+    <script>
+      try {
+        const theme = localStorage.getItem("snapmatic:theme");
+
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch {
+        // Storage blocked: the page follows the device's theme.
+      }
+    </script>
     <link rel="canonical" href="https://snapmatic.com.br/" />
     <link rel="icon" type="image/png" href="../public/favicon.png" />
     <link rel="apple-touch-icon" href="../public/apple-touch-icon.png" />
@@ -128,6 +141,17 @@
         aria-label="Ajustar"
       >
         <i class="ph ph-frame-corners" aria-hidden="true"></i>
+      </button>
+      <!-- Shows the theme a press switches to: the moon while the page is light, the sun while it
+           is dark. script.js sets the icon and the label to match the theme on screen. -->
+      <button
+        type="button"
+        class="toolbar__button"
+        data-action="theme"
+        data-tooltip="Tema escuro"
+        aria-label="Tema escuro"
+      >
+        <i class="ph ph-moon" aria-hidden="true"></i>
       </button>
 
       <span class="toolbar__divider" aria-hidden="true"></span>

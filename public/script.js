@@ -111,6 +111,60 @@ function updateZoomButtons() {
 map.on("zoomend", updateZoomButtons);
 updateZoomButtons();
 
+// Theme. The page follows the device until the theme button is pressed. From then on the choice is
+// remembered in this browser, as "light" or "dark", and index.html puts it back before the first
+// paint. style.css reads it from data-theme on the root.
+const THEME_STORAGE_KEY = "snapmatic:theme";
+const themeButton = document.querySelector('[data-action="theme"]');
+const deviceIsDark = matchMedia("(prefers-color-scheme: dark)");
+
+function loadTheme() {
+  try {
+    const theme = localStorage.getItem(THEME_STORAGE_KEY);
+
+    return theme === "light" || theme === "dark" ? theme : null;
+  } catch {
+    return null; // storage blocked: follow the device
+  }
+}
+
+let chosenTheme = loadTheme();
+
+// The theme on screen: the one chosen, or the device's while none is.
+function currentTheme() {
+  return chosenTheme ?? (deviceIsDark.matches ? "dark" : "light");
+}
+
+// The button offers the other theme: the moon while the page is light, the sun while it is dark.
+function updateTheme() {
+  const isDark = currentTheme() === "dark";
+  const label = isDark ? "Tema claro" : "Tema escuro";
+
+  if (chosenTheme) {
+    document.documentElement.dataset.theme = chosenTheme;
+  }
+
+  themeButton.querySelector("i").className = isDark ? "ph ph-sun" : "ph ph-moon";
+  themeButton.dataset.tooltip = label;
+  themeButton.setAttribute("aria-label", label);
+}
+
+themeButton.addEventListener("click", () => {
+  chosenTheme = currentTheme() === "dark" ? "light" : "dark";
+
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, chosenTheme);
+  } catch {
+    // Storage blocked or full: the theme then lasts only until the page closes.
+  }
+
+  updateTheme();
+});
+
+// While no theme is chosen the page follows the device, so the button follows it too.
+deviceIsDark.addEventListener("change", updateTheme);
+updateTheme();
+
 // Progress, remembered in this browser as two lists: the pins found, as "layer:lat,lon" keys, and
 // the trophies earned, by name.
 const FOUND_STORAGE_KEY = "snapmatic:found";

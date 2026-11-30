@@ -38,14 +38,29 @@
   --ui-done: #2a9d5c;
 }
 
-/* Dark theme: follows the browser's setting, which follows the device's unless changed. */
+/* Dark theme. The page follows the browser's setting, which follows the device's, until the
+   toolbar's theme button is pressed: script.js then names the theme in data-theme on the root, and
+   that wins over the setting. The four colours are written twice, once for each way in. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --ui-background: #000;
     --ui-foreground: oklch(20.8% 0.042 265.755);
     --ui-text: #fff;
     --ui-selected: oklch(37.2% 0.044 257.287);
   }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ui-background: #000;
+  --ui-foreground: oklch(20.8% 0.042 265.755);
+  --ui-text: #fff;
+  --ui-selected: oklch(37.2% 0.044 257.287);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 html,
