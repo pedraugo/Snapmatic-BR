@@ -11,16 +11,125 @@
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
       crossorigin=""
     />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.2/src/regular/style.css"
+      integrity="sha256-hzdhuHERR9xRa2ECk26a0AXzowFTSe/N4aSW8DJvEFE="
+      crossorigin=""
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.2/src/fill/style.css"
+      integrity="sha256-VVmAaDpYLBkQqVRki0rjj1jXbnl/Ar/cLF6BeQHm1Pw="
+      crossorigin=""
+    />
     <link rel="stylesheet" href="../public/style.css" />
   </head>
   <body>
     <div id="map"></div>
+
+    <nav class="navbar" aria-label="Controles do mapa">
+      <button
+        type="button"
+        class="navbar__button"
+        data-action="profile"
+        data-tooltip="Perfil"
+        aria-label="Perfil"
+        aria-haspopup="dialog"
+      >
+        <i class="ph ph-user" aria-hidden="true"></i>
+      </button>
+
+      <span class="navbar__divider" aria-hidden="true"></span>
+
+      <button
+        type="button"
+        class="navbar__button"
+        data-action="zoom-in"
+        data-tooltip="Ampliar"
+        aria-label="Ampliar"
+      >
+        <i class="ph ph-magnifying-glass-plus" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        class="navbar__button"
+        data-action="zoom-out"
+        data-tooltip="Reduzir"
+        aria-label="Reduzir"
+      >
+        <i class="ph ph-magnifying-glass-minus" aria-hidden="true"></i>
+      </button>
+
+      <span class="navbar__divider" aria-hidden="true"></span>
+
+      <!-- aria-pressed is the initial state of each layer: "true" shows its pins on load. -->
+      <button
+        type="button"
+        class="navbar__button"
+        data-layer="cards"
+        data-tooltip="Cartas colecionáveis"
+        aria-label="Cartas colecionáveis"
+        aria-pressed="false"
+      >
+        <i class="ph ph-cards" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        class="navbar__button"
+        data-layer="meditation"
+        data-tooltip="Pontos de meditação"
+        aria-label="Pontos de meditação"
+        aria-pressed="false"
+      >
+        <i class="ph ph-barbell" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        class="navbar__button"
+        data-layer="magazines"
+        data-tooltip="Revistas, livros e quadrinhos"
+        aria-label="Revistas, livros e quadrinhos"
+        aria-pressed="false"
+      >
+        <i class="ph ph-book-bookmark" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        class="navbar__button"
+        data-layer="underwater"
+        data-tooltip="Descobertas subaquáticas"
+        aria-label="Descobertas subaquáticas"
+        aria-pressed="false"
+      >
+        <i class="ph ph-treasure-chest" aria-hidden="true"></i>
+      </button>
+    </nav>
+
+    <dialog class="modal" id="profile" aria-labelledby="profile-title">
+      <form class="modal__header" method="dialog">
+        <h2 class="modal__title" id="profile-title">Perfil</h2>
+        <button class="modal__close" aria-label="Fechar">
+          <i class="ph ph-x" aria-hidden="true"></i>
+        </button>
+      </form>
+      <!-- Filled by script.js each time the modal opens. -->
+      <ul class="progress-list" id="profile-progress"></ul>
+      <p class="modal__hint">
+        Clique em um pin no mapa para marcá-lo como encontrado. O progresso fica salvo neste
+        navegador.
+      </p>
+    </dialog>
 
     <script
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
     ></script>
+    <script src="assets/cards.js"></script>
+    <script src="assets/meditation.js"></script>
+    <script src="assets/magazines.js"></script>
+    <script src="assets/underwater.js"></script>
     <script src="../public/script.js"></script>
   </body>
 </html>

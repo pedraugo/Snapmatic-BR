@@ -5,11 +5,23 @@ const MAX_ZOOM = 8;
 const MAP_WIDTH = 68000; // map size in pixels at NATIVE_ZOOM
 const MAP_HEIGHT = 88000;
 
+// Pin layers toggled from the navbar. CARDS, MEDITATION, MAGAZINES and UNDERWATER
+// come from the files of the same name in assets/, loaded before this script.
+// Each is a list of { name, lat, lon } in Leaflet's own coordinates for this map,
+// the same ones a click event reports in `latlng`.
+const PIN_LAYERS = {
+  cards: { pins: CARDS, icon: "ph-cards" },
+  meditation: { pins: MEDITATION, icon: "ph-barbell" },
+  magazines: { pins: MAGAZINES, icon: "ph-book-bookmark" },
+  underwater: { pins: UNDERWATER, icon: "ph-treasure-chest" },
+};
+
 const map = L.map("map", {
   crs: L.CRS.Simple,
   minZoom: 0,
   maxZoom: MAX_ZOOM,
   zoomSnap: 0.5,
+  zoomControl: false, // replaced by the navbar buttons
   attributionControl: false,
 });
 
@@ -29,3 +41,170 @@ L.tileLayer("tiles/{z}/{x}/{y}.jpg", {
 
 map.fitBounds(bounds);
 map.setMaxBounds(bounds.pad(0.25));
+
+// Zoom buttons.
+const zoomInButton = document.querySelector('[data-action="zoom-in"]');
+const zoomOutButton = document.querySelector('[data-action="zoom-out"]');
+
+zoomInButton.addEventListener("click", () => map.zoomIn());
+zoomOutButton.addEventListener("click", () => map.zoomOut());
+
+function updateZoomButtons() {
+  zoomInButton.disabled = map.getZoom() >= map.getMaxZoom();
+  zoomOutButton.disabled = map.getZoom() <= map.getMinZoom();
+}
+
+map.on("zoomend", updateZoomButtons);
+updateZoomButtons();
+
+// Found pins, remembered in this browser as a list of "layer:lat,lon" keys.
+const FOUND_STORAGE_KEY = "snapmatic:found";
+
+function loadFound() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(FOUND_STORAGE_KEY)) || []);
+  } catch {
+    return new Set(); // storage blocked or holding something else: start empty
+  }
+}
+
+function saveFound() {
+  try {
+    localStorage.setItem(FOUND_STORAGE_KEY, JSON.stringify([...found]));
+  } catch {
+    // Storage blocked or full: the progress then lasts only until the page closes.
+  }
+}
+
+const found = loadFound();
+const pinKey = (id, { lat, lon }) => `${id}:${lat},${lon}`;
+
+// Pin layers.
+function pinIcon(id, icon, isFound) {
+  return L.divIcon({
+    className: `pin pin--${id}${isFound ? " pin--found" : ""}`,
+    html: `<i class="${isFound ? "ph ph-check" : `ph-fill ${icon}`}" aria-hidden="true"></i>`,
+    iconSize: [30, 30],
+  });
+}
+
+function addPins(id, { pins, icon }, group) {
+  for (const pin of pins) {
+    const key = pinKey(id, pin);
+    const marker = L.marker([pin.lat, pin.lon]);
+
+    // Found pins turn into a check mark and drop behind the ones still to find.
+    const update = () => {
+      marker.setIcon(pinIcon(id, icon, found.has(key)));
+      marker.setZIndexOffset(found.has(key) ? -1000 : 0);
+    };
+
+    update();
+
+    if (pin.name) {
+      marker.bindTooltip(pin.name, {
+        className: "pin-tooltip",
+        direction: "top",
+        offset: [0, -17],
+      });
+    }
+
+    // Clicking a pin marks it as found, clicking it again unmarks it.
+    marker.on("click", () => {
+      if (!found.delete(key)) {
+        found.add(key);
+      }
+
+      saveFound();
+      update();
+    });
+
+    marker.addTo(group);
+  }
+}
+
+for (const [id, layer] of Object.entries(PIN_LAYERS)) {
+  const button = document.querySelector(`[data-layer="${id}"]`);
+  const group = L.layerGroup();
+
+  if (button.getAttribute("aria-pressed") === "true") {
+    group.addTo(map);
+  }
+
+  button.addEventListener("click", () => {
+    const show = button.getAttribute("aria-pressed") !== "true";
+
+    button.setAttribute("aria-pressed", String(show));
+
+    if (show) {
+      group.addTo(map);
+    } else {
+      group.remove();
+    }
+  });
+
+  addPins(id, layer, group);
+}
+
+// Profile modal: how many pins of each layer have been found.
+const profileDialog = document.querySelector("#profile");
+const profileProgress = document.querySelector("#profile-progress");
+
+function progressRow({ label, icon, color, count, total, isTotal }) {
+  const percent = total ? Math.floor((count / total) * 100) : 0;
+  const row = document.createElement("li");
+
+  row.className = isTotal ? "progress progress--total" : "progress";
+  row.style.setProperty("--bar", color);
+  row.innerHTML = `
+    <i class="ph ${icon}" aria-hidden="true"></i>
+    <span class="progress__label"></span>
+    <span class="progress__count">${count} / ${total}</span>
+    <span class="progress__percent">${percent}%</span>
+    <span class="progress__track" role="progressbar" aria-valuemin="0">
+      <span class="progress__fill" style="width: ${total ? (count / total) * 100 : 0}%"></span>
+    </span>`;
+
+  row.querySelector(".progress__label").textContent = label;
+
+  const track = row.querySelector(".progress__track");
+
+  track.setAttribute("aria-label", label);
+  track.setAttribute("aria-valuemax", total);
+  track.setAttribute("aria-valuenow", count);
+
+  return row;
+}
+
+function renderProgress() {
+  const rows = Object.entries(PIN_LAYERS).map(([id, { pins, icon }]) => ({
+    label: document.querySelector(`[data-layer="${id}"]`).getAttribute("aria-label"),
+    icon,
+    color: `var(--pin-${id})`,
+    count: pins.filter((pin) => found.has(pinKey(id, pin))).length,
+    total: pins.length,
+  }));
+
+  const total = {
+    label: "Progresso total",
+    icon: "ph-map-trifold",
+    color: "linear-gradient(90deg, var(--accent-stops))",
+    count: rows.reduce((sum, row) => sum + row.count, 0),
+    total: rows.reduce((sum, row) => sum + row.total, 0),
+    isTotal: true,
+  };
+
+  profileProgress.replaceChildren(...[total, ...rows].map(progressRow));
+}
+
+document.querySelector('[data-action="profile"]').addEventListener("click", () => {
+  renderProgress();
+  profileDialog.showModal();
+});
+
+// A click that lands on the dialog element itself is a click on the backdrop.
+profileDialog.addEventListener("click", (event) => {
+  if (event.target === profileDialog) {
+    profileDialog.close();
+  }
+});

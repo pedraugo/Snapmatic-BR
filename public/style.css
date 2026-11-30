@@ -1,3 +1,19 @@
+:root {
+  --ui-panel: rgba(8, 10, 14, 0.78);
+  --ui-line: rgba(255, 255, 255, 0.14);
+  --ui-text: #fff;
+  --ui-text-dim: rgba(255, 255, 255, 0.72);
+  --ui-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* Sunset gradient from the logo. */
+  --accent-stops: #6f4fc4, #c85f9c, #f9b27a;
+  --accent: linear-gradient(180deg, var(--accent-stops));
+  --pin-cards: #e0528c;
+  --pin-meditation: #6f4fc4;
+  --pin-magazines: #dc6b22;
+  --pin-underwater: #2a9d5c;
+}
+
 html,
 body,
 #map {
@@ -8,4 +24,294 @@ body,
 /* Same colour as the open ocean in the tiles, so the map edge is invisible. */
 .leaflet-container {
   background: #2f90b0;
+}
+
+/* Navbar: a dark vertical strip of square icon cells, the selected cell inverted to white. */
+.navbar {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 1100; /* above every Leaflet pane and control */
+  display: flex;
+  flex-direction: column;
+  background: var(--ui-panel);
+  border-left: 2px solid var(--ui-line);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.navbar__button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-text-dim);
+  font-size: 24px;
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+
+.navbar__button:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--ui-text);
+  outline: 2px solid var(--ui-text);
+  outline-offset: -2px;
+}
+
+/* Hover only where there is a real pointer: on touch it would stick after a tap. */
+@media (hover: hover) {
+  .navbar__button:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--ui-text);
+  }
+
+  .navbar__button:hover::after {
+    opacity: 1;
+  }
+}
+
+.navbar__button:disabled {
+  cursor: default;
+}
+
+/* Dim only the icon, so a disabled button's tooltip stays readable. */
+.navbar__button:disabled i {
+  opacity: 0.35;
+}
+
+/* Declared after hover and focus, and matched to their specificity, so a selected cell stays white. */
+.navbar__button[aria-pressed="true"],
+.navbar__button[aria-pressed="true"]:hover,
+.navbar__button[aria-pressed="true"]:focus-visible {
+  background: var(--ui-text);
+  color: #0b0d12;
+}
+
+.navbar__button[aria-pressed="true"]:focus-visible {
+  outline-color: #0b0d12;
+}
+
+/* Accent line beside a selected cell, covering the navbar's left border. */
+.navbar__button[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -2px;
+  width: 2px;
+  background: var(--accent);
+}
+
+.navbar__divider {
+  height: 1px;
+  margin: 0 12px;
+  background: var(--ui-line);
+}
+
+/* Tooltips: the navbar's own and the Leaflet ones on the pins share one look. */
+.navbar__button::after,
+.leaflet-tooltip.pin-tooltip {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ui-panel);
+  box-shadow: none;
+  color: var(--ui-text);
+  font: 600 11px/1 var(--ui-font);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.navbar__button::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 12px);
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+
+.navbar__button:focus-visible::after {
+  opacity: 1;
+}
+
+.leaflet-tooltip.pin-tooltip::before {
+  border-top-color: var(--ui-panel);
+}
+
+/* Pins: round blips coloured by layer. */
+.pin {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--pin);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.pin--cards {
+  --pin: var(--pin-cards);
+}
+
+.pin--meditation {
+  --pin: var(--pin-meditation);
+}
+
+.pin--magazines {
+  --pin: var(--pin-magazines);
+}
+
+.pin--underwater {
+  --pin: var(--pin-underwater);
+}
+
+/* A found pin goes dark and keeps its layer colour only as a ring. */
+.pin--found {
+  border-color: var(--pin);
+  background: #14171c;
+  opacity: 0.85;
+}
+
+/* Profile modal: the navbar's dark panel, centred over a dimmed map. */
+.modal {
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: solid;
+  border-width: 2px 0 0;
+  border-image: linear-gradient(90deg, var(--accent-stops)) 1;
+  background: var(--ui-panel);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.modal::backdrop {
+  background: rgba(4, 6, 10, 0.6);
+}
+
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 20px;
+}
+
+.modal__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.modal__close {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-text-dim);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.modal__close:hover,
+.modal__close:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--ui-text);
+}
+
+.modal__close:focus-visible {
+  outline: 2px solid var(--ui-text);
+  outline-offset: -2px;
+}
+
+.modal__hint {
+  margin: 0;
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--ui-line);
+  color: var(--ui-text-dim);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Progress rows: icon, name and count on one line, the bar underneath. */
+.progress-list {
+  margin: 0;
+  padding: 0 20px;
+  list-style: none;
+}
+
+.progress {
+  display: grid;
+  grid-template-columns: auto 1fr auto 4ch;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  border-top: 1px solid var(--ui-line);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress > i {
+  color: var(--ui-text-dim);
+  font-size: 20px;
+}
+
+.progress__label {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.progress__count {
+  color: var(--ui-text-dim);
+}
+
+.progress__percent {
+  text-align: right;
+}
+
+.progress__track {
+  grid-column: 1 / -1;
+  height: 6px;
+  background: var(--ui-line);
+}
+
+.progress__fill {
+  display: block;
+  height: 100%;
+  background: var(--bar);
+}
+
+.progress--total {
+  padding-bottom: 18px;
+}
+
+.progress--total .progress__percent {
+  font-size: 16px;
+}
+
+.progress--total .progress__track {
+  height: 8px;
 }

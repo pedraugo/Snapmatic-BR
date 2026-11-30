@@ -26,9 +26,27 @@ public/
   favicon.png    Ícone da página
 src/
   index.html     Página do mapa
-  assets/        Imagem do mapa em arquivo único (map.jxl)
+  assets/        Imagem do mapa em arquivo único (map.jxl) e posições dos pins (um .js por camada)
   tiles/         Tiles do mapa em {z}/{x}/{y}.jpg
 ```
+
+## Pins
+
+A barra vertical no canto superior esquerdo do mapa abre o perfil, amplia, reduz e liga ou desliga cada camada de pins. Clicar em um pin marca o local como encontrado (clicar de novo desmarca) e o perfil mostra o progresso por camada, salvo no `localStorage` do navegador. Os ícones são do [Phosphor](https://phosphoricons.com/), carregados por CDN como o Leaflet.
+
+Cada camada tem um arquivo em `src/assets/` (`cards.js` para as cartas colecionáveis, `meditation.js` para os pontos de meditação, `magazines.js` para revistas, livros e quadrinhos, `underwater.js` para as descobertas subaquáticas) que define uma lista de posições:
+
+```js
+const MEDITATION = [
+  {"name": "Nome do local", "lat": -547.875, "lon": 301.438},
+];
+```
+
+`lat` e `lon` são as coordenadas do próprio Leaflet neste mapa, as mesmas que um clique devolve em `latlng`: `lon` vai de 0 a 531,25 (oeste a leste) e `lat` de −687,5 a 0 (sul a norte). Para converter coordenadas do jogo (`X`, `Y`): `lon = (X + 12000) / 32` e `lat = (Y − 12000) / 32`.
+
+As camadas começam desligadas. Os arquivos de posições entram por `<script>` em `src/index.html`, antes do `script.js`, então a página funciona tanto servida quanto aberta direto do arquivo.
+
+As posições de todas as camadas vêm do [GTA6 Maps](https://gta6-maps.net/), que monta seu mapa sobre os dados e tiles do [gtadb.org](https://gtadb.org/) e colaboradores (CC BY 4.0).
 
 ## Rodando localmente
 
