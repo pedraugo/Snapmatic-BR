@@ -5,8 +5,8 @@ const MAX_ZOOM = 8;
 const MAP_WIDTH = 68000; // map size in pixels at NATIVE_ZOOM
 const MAP_HEIGHT = 88000;
 
-// Pin layers toggled from the toolbar. CARDS, MEDITATION, MAGAZINES, UNDERWATER and TREASURES
-// come from the files of the same name in assets/, loaded before this script.
+// Pin layers toggled from the toolbar. CARDS, MEDITATION, MAGAZINES, UNDERWATER, TREASURES and
+// ANIMALS come from the files of the same name in assets/, loaded before this script.
 // Each is a list of { name, lat, lon } in Leaflet's own coordinates for this map,
 // the same ones a click event reports in `latlng`.
 const PIN_LAYERS = {
@@ -15,6 +15,7 @@ const PIN_LAYERS = {
   magazines: { pins: MAGAZINES, icon: "ph-book-bookmark" },
   underwater: { pins: UNDERWATER, icon: "ph-treasure-chest" },
   treasures: { pins: TREASURES, icon: "ph-anchor" },
+  animals: { pins: ANIMALS, icon: "ph-paw-print" },
 };
 
 const map = L.map("map", {
@@ -48,8 +49,47 @@ L.tileLayer("tiles/{z}/{x}/{y}.jpg", {
   noWrap: true,
 }).addTo(map);
 
-map.fitBounds(bounds);
-map.setMaxBounds(bounds.pad(0.25));
+// The view the map was left at, remembered in this browser as { lat, lon, zoom }.
+const VIEW_STORAGE_KEY = "snapmatic:view";
+const maxBounds = bounds.pad(0.25);
+
+function loadView() {
+  try {
+    const { lat, lon, zoom } = JSON.parse(localStorage.getItem(VIEW_STORAGE_KEY));
+
+    if ([lat, lon, zoom].every(Number.isFinite) && maxBounds.contains([lat, lon])) {
+      return { center: [lat, lon], zoom };
+    }
+  } catch {
+    // Nothing stored yet, storage blocked or holding something else.
+  }
+
+  return null;
+}
+
+function saveView() {
+  const { lat, lng } = map.getCenter();
+
+  try {
+    localStorage.setItem(VIEW_STORAGE_KEY, JSON.stringify({ lat, lon: lng, zoom: map.getZoom() }));
+  } catch {
+    // Storage blocked or full: the map then opens on the whole map next time.
+  }
+}
+
+// A first visit, or one with nothing usable stored, opens on the whole map.
+const storedView = loadView();
+
+if (storedView) {
+  map.setView(storedView.center, storedView.zoom);
+} else {
+  map.fitBounds(bounds);
+}
+
+map.setMaxBounds(maxBounds);
+
+// Saved from here on, not before: the opening view is not one the visitor chose.
+map.on("moveend", saveView);
 
 // Zoom buttons.
 const zoomInButton = document.querySelector('[data-action="zoom-in"]');
@@ -136,9 +176,41 @@ function addPins(id, { pins, icon }, group) {
   }
 }
 
+// Layers switched on in the toolbar, remembered in this browser as a list of layer ids.
+const LAYERS_STORAGE_KEY = "snapmatic:layers";
+
+function loadShownLayers() {
+  try {
+    const ids = JSON.parse(localStorage.getItem(LAYERS_STORAGE_KEY));
+
+    return Array.isArray(ids) ? ids : null;
+  } catch {
+    return null; // storage blocked or holding something else
+  }
+}
+
+function saveShownLayers() {
+  const ids = Object.keys(PIN_LAYERS).filter(
+    (id) => document.querySelector(`[data-layer="${id}"]`).getAttribute("aria-pressed") === "true",
+  );
+
+  try {
+    localStorage.setItem(LAYERS_STORAGE_KEY, JSON.stringify(ids));
+  } catch {
+    // Storage blocked or full: the toolbar then opens as index.html has it next time.
+  }
+}
+
+// Nothing stored yet: each layer opens in the state index.html gives its button.
+const shownLayers = loadShownLayers();
+
 for (const [id, layer] of Object.entries(PIN_LAYERS)) {
   const button = document.querySelector(`[data-layer="${id}"]`);
   const group = L.layerGroup();
+
+  if (shownLayers) {
+    button.setAttribute("aria-pressed", String(shownLayers.includes(id)));
+  }
 
   if (button.getAttribute("aria-pressed") === "true") {
     group.addTo(map);
@@ -148,6 +220,7 @@ for (const [id, layer] of Object.entries(PIN_LAYERS)) {
     const show = button.getAttribute("aria-pressed") !== "true";
 
     button.setAttribute("aria-pressed", String(show));
+    saveShownLayers();
 
     if (show) {
       group.addTo(map);
@@ -158,6 +231,39 @@ for (const [id, layer] of Object.entries(PIN_LAYERS)) {
 
   addPins(id, layer, group);
 }
+
+// Layer tooltips. The layer cells sit in a list that scrolls, and style.css pins their tooltips to
+// the window so the list does not clip them: it needs to be told where each cell is on screen.
+const layerList = document.querySelector(".toolbar__layers");
+
+function placeLayerTooltips() {
+  for (const button of layerList.querySelectorAll(".toolbar__button")) {
+    const cell = button.getBoundingClientRect();
+
+    button.style.setProperty("--tooltip-top", `${cell.top + cell.height / 2}px`);
+    button.style.setProperty("--tooltip-left", `${cell.right}px`);
+  }
+}
+
+// The toolbar fades out its last few pixels while layer cells are hidden below, as a hint to scroll.
+// A cell cut by a sliver does not count: it is still plainly there.
+const HIDDEN_SLIVER = 8;
+
+function markHiddenLayers() {
+  const hidden = layerList.scrollHeight - layerList.clientHeight - layerList.scrollTop;
+
+  layerList.parentElement.toggleAttribute("data-more", hidden > HIDDEN_SLIVER);
+}
+
+function updateLayerList() {
+  placeLayerTooltips();
+  markHiddenLayers();
+}
+
+// The cells move when the list scrolls, and when the page is zoomed, which arrives as a resize.
+layerList.addEventListener("scroll", updateLayerList, { passive: true });
+window.addEventListener("resize", updateLayerList);
+updateLayerList();
 
 // Profile modal: how many pins of each layer have been found.
 const profileDialog = document.querySelector("#profile");

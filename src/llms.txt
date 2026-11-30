@@ -2,7 +2,7 @@
 
 > Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI.
 
-Mapa interativo do Grand Theft Auto VI feito por fãs, em português do Brasil. Mostra o mapa do jogo com camadas de pins para colecionáveis (cartas, pontos de meditação, revistas, livros e quadrinhos, descobertas subaquáticas, tesouros de Kenton) e deixa o jogador marcar o que já encontrou, com o progresso salvo no próprio navegador.
+Mapa interativo do Grand Theft Auto VI feito por fãs, em português do Brasil. Mostra o mapa do jogo com camadas de pins para colecionáveis (cartas, pontos de meditação, revistas, livros e quadrinhos, descobertas subaquáticas, tesouros de Kenton, animais e pontos de caça) e deixa o jogador marcar o que já encontrou, com o progresso salvo no próprio navegador.
 
 Projeto não oficial, sem vínculo com a Rockstar Games nem com a Take-Two Interactive. Grand Theft Auto, seus nomes, marcas e imagens pertencem aos respectivos donos.
 
@@ -21,6 +21,7 @@ Cada camada é um arquivo JavaScript que define uma lista de objetos `{ name, la
 - [Revistas, livros e quadrinhos](https://snapmatic.com.br/assets/magazines.js): posições desses itens, na constante `MAGAZINES`.
 - [Descobertas subaquáticas](https://snapmatic.com.br/assets/underwater.js): posições das descobertas no fundo do mar, na constante `UNDERWATER`.
 - [Tesouros de Kenton](https://snapmatic.com.br/assets/treasures.js): posições dos tesouros dos pontos de mergulho do Kenton, na constante `TREASURES`.
+- [Animais e pontos de caça](https://snapmatic.com.br/assets/animals.js): posições dos pontos de caça e dos animais únicos, na constante `ANIMALS`.
 
 `lat` e `lon` são as coordenadas do Leaflet neste mapa, não coordenadas geográficas: `lon` vai de 0 a 531,25 (oeste a leste) e `lat` de -687,5 a 0 (sul a norte). Para converter coordenadas do jogo (`X`, `Y`): `lon = (X + 12000) / 32` e `lat = (Y - 12000) / 32`.
 

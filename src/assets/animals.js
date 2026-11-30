@@ -1,0 +1,25 @@
+// Hunting spot and unique animal positions, in this map's Leaflet coordinates (see the README).
+// Source: gta6-maps.net.
+const ANIMALS = [
+  {"name": "Albino Alligator", "lat": -394.062, "lon": 245.438},
+  {"name": "Albino Alligator", "lat": -253.719, "lon": 218.031},
+  {"name": "Albino Gators", "lat": -435.406, "lon": 214.5},
+  {"name": "Big Pine Hunting Spot", "lat": -430.0, "lon": 218.531},
+  {"name": "Bobcat Key Hunting Spot", "lat": -442.344, "lon": 181.062},
+  {"name": "Gellhorn Hunting Spot", "lat": -324.125, "lon": 196.25},
+  {"name": "Grassrivers Hunting Spot", "lat": -458.031, "lon": 244.031},
+  {"name": "Grayson Hunting Spot", "lat": -175.906, "lon": 208.281},
+  {"name": "Karkinos (Giant Crab)", "lat": -517.719, "lon": 235.812},
+  {"name": "Legendary Deer", "lat": -142.125, "lon": 225.875},
+  {"name": "Moreau Hunting Spot", "lat": -129.156, "lon": 255.281},
+  {"name": "Mutant American Crocodile", "lat": -493.406, "lon": 314.688},
+  {"name": "Mutated American Crocodile", "lat": -533.5, "lon": 272.531},
+  {"name": "Mutated American Crocodiles", "lat": -495.656, "lon": 265.375},
+  {"name": "Mutated American Herring Gull", "lat": -499.938, "lon": 314.406},
+  {"name": "Northern Albino Raccoon", "lat": -253.688, "lon": 215.906},
+  {"name": "Pelican Valley Hunting Spot", "lat": -532.719, "lon": 271.656},
+  {"name": "Tiger in a Cage", "lat": -455.594, "lon": 366.312},
+  {"name": "Unique Bear (tranquilized)", "lat": -490.219, "lon": 283.594},
+  {"name": "Unique Crocodile", "lat": -526.5, "lon": 252.5},
+  {"name": "Unique Rabbit (soot-spotted cottontail)", "lat": -225.406, "lon": 109.812},
+];

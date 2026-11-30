@@ -125,57 +125,70 @@
 
       <span class="toolbar__divider" aria-hidden="true"></span>
 
-      <!-- aria-pressed is the initial state of each layer: "true" shows its pins on load. -->
-      <button
-        type="button"
-        class="toolbar__button"
-        data-layer="cards"
-        data-tooltip="Cartas colecionáveis"
-        aria-label="Cartas colecionáveis"
-        aria-pressed="false"
-      >
-        <i class="ph ph-cards" aria-hidden="true"></i>
-      </button>
-      <button
-        type="button"
-        class="toolbar__button"
-        data-layer="meditation"
-        data-tooltip="Pontos de meditação"
-        aria-label="Pontos de meditação"
-        aria-pressed="false"
-      >
-        <i class="ph ph-barbell" aria-hidden="true"></i>
-      </button>
-      <button
-        type="button"
-        class="toolbar__button"
-        data-layer="magazines"
-        data-tooltip="Revistas, livros e quadrinhos"
-        aria-label="Revistas, livros e quadrinhos"
-        aria-pressed="false"
-      >
-        <i class="ph ph-book-bookmark" aria-hidden="true"></i>
-      </button>
-      <button
-        type="button"
-        class="toolbar__button"
-        data-layer="underwater"
-        data-tooltip="Descobertas subaquáticas"
-        aria-label="Descobertas subaquáticas"
-        aria-pressed="false"
-      >
-        <i class="ph ph-treasure-chest" aria-hidden="true"></i>
-      </button>
-      <button
-        type="button"
-        class="toolbar__button"
-        data-layer="treasures"
-        data-tooltip="Tesouros de Kenton"
-        aria-label="Tesouros de Kenton"
-        aria-pressed="false"
-      >
-        <i class="ph ph-anchor" aria-hidden="true"></i>
-      </button>
+      <div class="toolbar__layers">
+        <!-- aria-pressed is the state of each layer on a first visit: "true" shows its pins on load.
+             After that, script.js opens the layers the visitor left switched on. -->
+        <button
+          type="button"
+          class="toolbar__button"
+          data-layer="cards"
+          data-tooltip="Cartas colecionáveis"
+          aria-label="Cartas colecionáveis"
+          aria-pressed="false"
+        >
+          <i class="ph ph-cards" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="toolbar__button"
+          data-layer="meditation"
+          data-tooltip="Pontos de meditação"
+          aria-label="Pontos de meditação"
+          aria-pressed="false"
+        >
+          <i class="ph ph-barbell" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="toolbar__button"
+          data-layer="magazines"
+          data-tooltip="Revistas, livros e quadrinhos"
+          aria-label="Revistas, livros e quadrinhos"
+          aria-pressed="false"
+        >
+          <i class="ph ph-book-bookmark" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="toolbar__button"
+          data-layer="underwater"
+          data-tooltip="Descobertas subaquáticas"
+          aria-label="Descobertas subaquáticas"
+          aria-pressed="false"
+        >
+          <i class="ph ph-treasure-chest" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="toolbar__button"
+          data-layer="treasures"
+          data-tooltip="Tesouros de Kenton"
+          aria-label="Tesouros de Kenton"
+          aria-pressed="false"
+        >
+          <i class="ph ph-anchor" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="toolbar__button"
+          data-layer="animals"
+          data-tooltip="Animais e pontos de caça"
+          aria-label="Animais e pontos de caça"
+          aria-pressed="false"
+        >
+          <i class="ph ph-paw-print" aria-hidden="true"></i>
+        </button>
+      </div>
     </nav>
 
     <!-- aria-current marks the view on screen: script.js moves it while the profile is open. -->
@@ -219,6 +232,7 @@
     <script src="assets/magazines.js"></script>
     <script src="assets/underwater.js"></script>
     <script src="assets/treasures.js"></script>
+    <script src="assets/animals.js"></script>
     <script src="../public/script.js"></script>
   </body>
 </html>

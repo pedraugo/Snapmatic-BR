@@ -23,6 +23,7 @@
   --pin-magazines: #dc6b22;
   --pin-underwater: #2a9d5c;
   --pin-treasures: #2a62c9;
+  --pin-animals: #8a5a2c;
 }
 
 /* Dark theme: follows the browser's setting, which follows the device's unless changed. */
@@ -169,6 +170,62 @@ body {
   background: var(--ui-line);
 }
 
+/* The layer cells: past this height they scroll, so the toolbar stops growing with each new layer. */
+.toolbar__layers {
+  /* One cell wide whatever happens: where a scrollbar takes up room, it lies over the cells'
+     right edge instead of widening the toolbar. */
+  width: 52px;
+  max-height: 256px;
+  /* Reaches over the toolbar's left border, where a selected cell draws its accent line. */
+  margin-left: -2px;
+  padding-left: 2px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  --scrollbar-thumb: color-mix(in oklch, var(--ui-text) 36%, transparent);
+}
+
+/* The list's scrollbar: a slim bar in the text colour over a clear track, so a selected cell's
+   background shows through. Styled this way it stays on show, and the list reads as scrollable
+   even at rest. */
+@supports selector(::-webkit-scrollbar) {
+  .toolbar__layers::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .toolbar__layers::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .toolbar__layers::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+  }
+
+  .toolbar__layers::-webkit-scrollbar-thumb:hover,
+  .toolbar__layers::-webkit-scrollbar-thumb:active {
+    background: var(--ui-text-dim);
+  }
+}
+
+/* Firefox has only the standard properties, which choose the width themselves. */
+@supports not selector(::-webkit-scrollbar) {
+  .toolbar__layers {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+}
+
+/* A hint that the list goes on below: script.js sets data-more while cells are hidden there. */
+.toolbar[data-more]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 32px;
+  background: linear-gradient(transparent, var(--ui-foreground));
+  pointer-events: none;
+}
+
 /* Tooltips: the toolbar's own and the Leaflet ones on the pins share one look. */
 .toolbar__button::after,
 .leaflet-tooltip.pin-tooltip {
@@ -197,6 +254,14 @@ body {
 
 .toolbar__button:focus-visible::after {
   opacity: 1;
+}
+
+/* The scrolling list would clip a tooltip at its edge, so a layer's tooltip is pinned to the
+   window instead, beside the spot where script.js last found its cell. */
+.toolbar__layers .toolbar__button::after {
+  position: fixed;
+  top: var(--tooltip-top);
+  left: calc(var(--tooltip-left) + 12px);
 }
 
 .leaflet-tooltip.pin-tooltip::before {
@@ -292,6 +357,10 @@ body {
 
 .pin--treasures {
   --pin: var(--pin-treasures);
+}
+
+.pin--animals {
+  --pin: var(--pin-animals);
 }
 
 /* A found pin goes dark and keeps its layer colour only as a ring. */
