@@ -1,0 +1,7 @@
+# Snapmatic: https://snapmatic.com.br/
+# Every crawler is welcome, AI ones included. A summary for language models is in /llms.txt.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://snapmatic.com.br/sitemap.xml

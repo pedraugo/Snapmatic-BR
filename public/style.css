@@ -21,6 +21,32 @@ body,
   margin: 0;
 }
 
+/* Read by screen readers and search engines, not drawn: the page title sits here. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Shown in place of the map when scripts are off. */
+.noscript {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  background: #0b0d12;
+  color: var(--ui-text);
+  font: 600 16px/1.5 var(--ui-font);
+  text-align: center;
+}
+
 /* Same colour as the open ocean in the tiles, so the map edge is invisible. */
 .leaflet-container {
   background: #2f90b0;

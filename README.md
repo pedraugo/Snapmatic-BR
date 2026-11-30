@@ -1,8 +1,6 @@
 # Snapmatic
 
-> **Aviso:** este é um projeto onde são compartilhadas imagens do Grand Theft Auto VI, para publicar localizações do mapa e compartilhá-las entre jogadores do game.
-
-Projeto de fãs, não oficial. Não tem vínculo com a Rockstar Games nem com a Take-Two Interactive. Grand Theft Auto, seus nomes, marcas e imagens pertencem aos respectivos donos.
+Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI.
 
 ## Como funciona
 
@@ -19,41 +17,25 @@ Níveis de zoom do mapa:
 ## Estrutura
 
 ```
+.github/workflows/
+  deploy.yml     Publica o site no GitHub Pages
 public/
   script.js      Configuração do mapa Leaflet
   style.css      Estilos da página
-  logo.png       Logo do projeto
+  logo.png       Logo do projeto, também o ícone de 512 px do manifest
   favicon.png    Ícone da página
+  og.jpg         Imagem de compartilhamento (Open Graph e Twitter Card), 1200 × 630
+  icon-*.png     Ícones do app instalado (192 px e 512 px maskable)
+  apple-touch-icon.png  Ícone da tela inicial do iOS
+scripts/
+  build.sh       Monta em dist/ o site publicado
 src/
   index.html     Página do mapa
+  manifest.json  Nome, cores e ícones do app instalado
+  robots.txt     Regras para crawlers
+  sitemap.xml    Sitemap
+  llms.txt       Resumo do site para modelos de linguagem
+  CNAME          Domínio do site (snapmatic.com.br)
   assets/        Imagem do mapa em arquivo único (map.jxl) e posições dos pins (um .js por camada)
   tiles/         Tiles do mapa em {z}/{x}/{y}.jpg
 ```
-
-## Pins
-
-A barra vertical no canto superior esquerdo do mapa abre o perfil, amplia, reduz e liga ou desliga cada camada de pins. Clicar em um pin marca o local como encontrado (clicar de novo desmarca) e o perfil mostra o progresso por camada, salvo no `localStorage` do navegador. Os ícones são do [Phosphor](https://phosphoricons.com/), carregados por CDN como o Leaflet.
-
-Cada camada tem um arquivo em `src/assets/` (`cards.js` para as cartas colecionáveis, `meditation.js` para os pontos de meditação, `magazines.js` para revistas, livros e quadrinhos, `underwater.js` para as descobertas subaquáticas) que define uma lista de posições:
-
-```js
-const MEDITATION = [
-  {"name": "Nome do local", "lat": -547.875, "lon": 301.438},
-];
-```
-
-`lat` e `lon` são as coordenadas do próprio Leaflet neste mapa, as mesmas que um clique devolve em `latlng`: `lon` vai de 0 a 531,25 (oeste a leste) e `lat` de −687,5 a 0 (sul a norte). Para converter coordenadas do jogo (`X`, `Y`): `lon = (X + 12000) / 32` e `lat = (Y − 12000) / 32`.
-
-As camadas começam desligadas. Os arquivos de posições entram por `<script>` em `src/index.html`, antes do `script.js`, então a página funciona tanto servida quanto aberta direto do arquivo.
-
-As posições de todas as camadas vêm do [GTA6 Maps](https://gta6-maps.net/), que monta seu mapa sobre os dados e tiles do [gtadb.org](https://gtadb.org/) e colaboradores (CC BY 4.0).
-
-## Rodando localmente
-
-Não há etapa de build. Sirva a raiz do projeto com qualquer servidor estático e abra a página em `src/`:
-
-```sh
-python3 -m http.server 8000
-```
-
-Depois acesse <http://localhost:8000/src/>.

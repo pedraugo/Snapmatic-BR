@@ -1,0 +1,31 @@
+# Snapmatic
+
+> Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI.
+
+Mapa interativo do Grand Theft Auto VI feito por fãs, em português do Brasil. Mostra o mapa do jogo com camadas de pins para colecionáveis (cartas, pontos de meditação, revistas, livros e quadrinhos, descobertas subaquáticas) e deixa o jogador marcar o que já encontrou, com o progresso salvo no próprio navegador.
+
+Projeto não oficial, sem vínculo com a Rockstar Games nem com a Take-Two Interactive. Grand Theft Auto, seus nomes, marcas e imagens pertencem aos respectivos donos.
+
+O site é estático e tem uma única página. Não há conta, login nem servidor: o progresso de cada jogador fica no `localStorage` do navegador dele.
+
+## Páginas
+
+- [Mapa interativo](https://snapmatic.com.br/): o mapa do jogo em Leaflet, com zoom de 0 a 8 e as camadas de pins ligadas e desligadas pela barra lateral.
+
+## Dados
+
+Cada camada é um arquivo JavaScript que define uma lista de objetos `{ name, lat, lon }`.
+
+- [Cartas colecionáveis](https://snapmatic.com.br/assets/cards.js): posições das cartas, na constante `CARDS`.
+- [Pontos de meditação](https://snapmatic.com.br/assets/meditation.js): posições dos pontos de meditação, na constante `MEDITATION`.
+- [Revistas, livros e quadrinhos](https://snapmatic.com.br/assets/magazines.js): posições desses itens, na constante `MAGAZINES`.
+- [Descobertas subaquáticas](https://snapmatic.com.br/assets/underwater.js): posições das descobertas no fundo do mar, na constante `UNDERWATER`.
+
+`lat` e `lon` são as coordenadas do Leaflet neste mapa, não coordenadas geográficas: `lon` vai de 0 a 531,25 (oeste a leste) e `lat` de -687,5 a 0 (sul a norte). Para converter coordenadas do jogo (`X`, `Y`): `lon = (X + 12000) / 32` e `lat = (Y - 12000) / 32`.
+
+As posições vêm do [GTA6 Maps](https://gta6-maps.net/), que monta seu mapa sobre os dados e tiles do [gtadb.org](https://gtadb.org/) e colaboradores (CC BY 4.0).
+
+## Código
+
+- [Repositório no GitHub](https://github.com/pedraugo/snapmatic.com.br): código-fonte do site.
+- [README](https://github.com/pedraugo/snapmatic.com.br/blob/main/README.md): estrutura do projeto, níveis de zoom dos tiles e como o site é publicado.
