@@ -111,26 +111,29 @@ function updateZoomButtons() {
 map.on("zoomend", updateZoomButtons);
 updateZoomButtons();
 
-// Found pins, remembered in this browser as a list of "layer:lat,lon" keys.
+// Progress, remembered in this browser as two lists: the pins found, as "layer:lat,lon" keys, and
+// the trophies earned, by name.
 const FOUND_STORAGE_KEY = "snapmatic:found";
+const EARNED_STORAGE_KEY = "snapmatic:trophies";
 
-function loadFound() {
+function loadSet(key) {
   try {
-    return new Set(JSON.parse(localStorage.getItem(FOUND_STORAGE_KEY)) || []);
+    return new Set(JSON.parse(localStorage.getItem(key)) || []);
   } catch {
     return new Set(); // storage blocked or holding something else: start empty
   }
 }
 
-function saveFound() {
+function saveSet(key, set) {
   try {
-    localStorage.setItem(FOUND_STORAGE_KEY, JSON.stringify([...found]));
+    localStorage.setItem(key, JSON.stringify([...set]));
   } catch {
     // Storage blocked or full: the progress then lasts only until the page closes.
   }
 }
 
-const found = loadFound();
+const found = loadSet(FOUND_STORAGE_KEY);
+const earned = loadSet(EARNED_STORAGE_KEY);
 const pinKey = (id, { lat, lon }) => `${id}:${lat},${lon}`;
 
 // Pin layers.
@@ -169,7 +172,7 @@ function addPins(id, { pins, icon }, group) {
         found.add(key);
       }
 
-      saveFound();
+      saveSet(FOUND_STORAGE_KEY, found);
       update();
     });
 
@@ -269,7 +272,7 @@ layerList.addEventListener("scroll", updateLayerList, { passive: true });
 window.addEventListener("resize", updateLayerList);
 updateLayerList();
 
-// Profile page: how many pins of each layer have been found.
+// Profile page: how many pins of each layer have been found, and how many trophies earned.
 const profileProgress = document.querySelector("#profile-progress");
 
 function progressRow({ label, icon, color, count, total, isTotal }) {
@@ -307,6 +310,14 @@ function renderProgress() {
     total: pins.length,
   }));
 
+  rows.push({
+    label: "Troféus",
+    icon: "ph-trophy",
+    color: "var(--grade-gold)",
+    count: TROPHIES.filter((trophy) => earned.has(trophy.name)).length,
+    total: TROPHIES.length,
+  });
+
   const total = {
     label: "Progresso total",
     icon: "ph-map-trifold",
@@ -326,51 +337,144 @@ const trophiesList = document.querySelector("#trophies-list");
 // The grades from the rarest down, each with the name it goes by in Portuguese.
 const TROPHY_GRADES = { platinum: "Platina", gold: "Ouro", silver: "Prata", bronze: "Bronze" };
 
+// How many of a list of trophies are earned.
+function earnedCount(trophies) {
+  return trophies.filter((trophy) => earned.has(trophy.name)).length;
+}
+
+// The summary above the list: a bar running from the trophies earned to all there are, and under it
+// how many of each grade are earned.
+function renderTrophySummary() {
+  const count = earnedCount(TROPHIES);
+  const total = TROPHIES.length;
+  const progress = document.createElement("span");
+
+  progress.className = "trophy-summary__progress";
+  progress.innerHTML = `
+    <span>${count}</span>
+    <span class="progress__track" role="progressbar" aria-label="Troféus ganhos"
+      aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${count}">
+      <span class="progress__fill" style="width: ${total ? (count / total) * 100 : 0}%"></span>
+    </span>
+    <span>${total}</span>`;
+
+  const grades = document.createElement("span");
+
+  grades.className = "trophy-summary__grades";
+  grades.replaceChildren(
+    ...Object.entries(TROPHY_GRADES).map(([grade, label]) => {
+      const trophies = TROPHIES.filter((trophy) => trophy.grade === grade);
+      const item = document.createElement("span");
+
+      // The class gives the icon its grade's colour, as on the rows of the list.
+      item.className = `trophy--${grade}`;
+      item.innerHTML = `<i class="ph-fill ph-trophy" aria-hidden="true"></i>${earnedCount(trophies)}/${trophies.length} ${label}`;
+
+      return item;
+    }),
+  );
+
+  trophiesSummary.replaceChildren(progress, grades);
+}
+
+// Hidden trophies start out masked, as on the console, and this button shows or masks them all.
+// The choice is remembered in this browser, so the next visit opens the way this one was left.
+const REVEAL_STORAGE_KEY = "snapmatic:reveal";
+const revealButton = document.querySelector("#trophies-reveal");
+const trophyRowUpdates = [];
+
+function loadReveal() {
+  try {
+    return JSON.parse(localStorage.getItem(REVEAL_STORAGE_KEY)) === true;
+  } catch {
+    return false; // storage blocked or holding something else: start masked
+  }
+}
+
+let hiddenRevealed = loadReveal();
+
+// The button offers the opposite of what is on screen.
+function updateRevealButton() {
+  revealButton.querySelector("i").className = hiddenRevealed ? "ph ph-eye-slash" : "ph ph-eye";
+  revealButton.querySelector("span").textContent = hiddenRevealed
+    ? "Esconder ocultos"
+    : "Mostrar ocultos";
+}
+
+revealButton.addEventListener("click", () => {
+  hiddenRevealed = !hiddenRevealed;
+
+  try {
+    localStorage.setItem(REVEAL_STORAGE_KEY, JSON.stringify(hiddenRevealed));
+  } catch {
+    // Storage blocked or full: the choice then lasts only until the page closes.
+  }
+
+  updateRevealButton();
+
+  for (const update of trophyRowUpdates) {
+    update();
+  }
+});
+
+updateRevealButton();
+
+// The whole row is a button: clicking it marks the trophy as earned, clicking it again unmarks it.
 function trophyRow({ name, grade, description, hidden }) {
   const row = document.createElement("li");
 
   row.className = `trophy trophy--${grade}`;
   row.innerHTML = `
-    <i class="ph-fill ph-trophy" aria-hidden="true"></i>
-    <span class="trophy__name"></span>
-    <span class="trophy__grade">${TROPHY_GRADES[grade]}</span>
-    <p class="trophy__description"></p>`;
+    <button type="button" class="trophy__button">
+      <i class="trophy__check" aria-hidden="true"></i>
+      <i class="trophy__icon ph-fill ph-trophy" aria-hidden="true"></i>
+      <span class="trophy__name"></span>
+      <span class="trophy__grade">${TROPHY_GRADES[grade]}</span>
+      <span class="trophy__description"></span>
+    </button>`;
 
-  row.querySelector(".trophy__name").textContent = name;
-  row.querySelector(".trophy__description").textContent = description;
+  const button = row.querySelector(".trophy__button");
+  const title = row.querySelector(".trophy__name");
+  const text = row.querySelector(".trophy__description");
+  const check = row.querySelector(".trophy__check");
 
-  if (hidden) {
-    const tag = document.createElement("span");
+  const update = () => {
+    const isEarned = earned.has(name);
 
-    tag.className = "trophy__tag";
-    tag.textContent = "Oculto";
-    row.querySelector(".trophy__name").append(tag);
-  }
+    // A hidden trophy shows itself once revealed or earned. Until then it cannot be marked either:
+    // there is no telling which trophy it is.
+    const isMasked = Boolean(hidden) && !isEarned && !hiddenRevealed;
+
+    title.textContent = isMasked ? "Troféu oculto" : name;
+    text.textContent = isMasked ? "Use Mostrar ocultos para ver este troféu." : description;
+    button.disabled = isMasked;
+    button.setAttribute("aria-pressed", String(isEarned));
+    check.className = `trophy__check ${isEarned ? "ph-fill ph-check-circle" : "ph ph-circle"}`;
+  };
+
+  button.addEventListener("click", () => {
+    if (!earned.delete(name)) {
+      earned.add(name);
+    }
+
+    saveSet(EARNED_STORAGE_KEY, earned);
+    update();
+    renderTrophySummary();
+  });
+
+  trophyRowUpdates.push(update);
+  update();
 
   return row;
 }
 
 function renderTrophies() {
-  // The list never changes, so it is written once, the first time the page opens.
+  // The rows are written once, the first time the page opens, and keep themselves up to date.
   if (trophiesList.childElementCount) {
     return;
   }
 
-  const total = document.createElement("span");
-
-  total.textContent = `${TROPHIES.length} troféus`;
-
-  const grades = Object.entries(TROPHY_GRADES).map(([grade, label]) => {
-    const count = TROPHIES.filter((trophy) => trophy.grade === grade).length;
-    const item = document.createElement("span");
-
-    item.className = `trophy--${grade}`;
-    item.innerHTML = `<i class="ph-fill ph-trophy" aria-hidden="true"></i>${count} ${label}`;
-
-    return item;
-  });
-
-  trophiesSummary.replaceChildren(total, ...grades);
+  renderTrophySummary();
   trophiesList.replaceChildren(...TROPHIES.map(trophyRow));
 }
 
@@ -388,6 +492,31 @@ const pages = {
 };
 
 let currentView = "map";
+
+// Every view but the map is named in the address, as ?page=share, ?page=trophies or ?page=profile:
+// a view can then be linked to, reloaded, and reached with the browser's back and forward buttons.
+const PAGE_PARAM = "page";
+
+// The view the address asks for. Anything the navbar has no button for is the map.
+function viewFromAddress() {
+  const view = new URLSearchParams(location.search).get(PAGE_PARAM);
+  const known = [...tabs].some((tab) => tab.dataset.view === view);
+
+  return known ? view : "map";
+}
+
+// The current address with its ?page= set to the view, or dropped for the map.
+function addressOf(view) {
+  const url = new URL(location.href);
+
+  if (view === "map") {
+    url.searchParams.delete(PAGE_PARAM);
+  } else {
+    url.searchParams.set(PAGE_PARAM, view);
+  }
+
+  return url;
+}
 
 function showView(view) {
   const showsMap = view === "map" || view === "share";
@@ -431,11 +560,27 @@ function showView(view) {
 
 for (const tab of tabs) {
   tab.addEventListener("click", () => {
+    const view = tab.dataset.view;
+
     // Mapa clicked while it is already on screen goes back to the whole map.
-    if (tab.dataset.view === "map" && currentView === "map") {
+    if (view === "map" && currentView === "map") {
       map.fitBounds(bounds);
-    } else {
-      showView(tab.dataset.view);
+      return;
     }
+
+    // A new history entry only when the view changes, so back never lands on the view it left.
+    if (view !== currentView) {
+      history.pushState(null, "", addressOf(view));
+    }
+
+    showView(view);
   });
+}
+
+// Back and forward move between the views already visited.
+window.addEventListener("popstate", () => showView(viewFromAddress()));
+
+// A link with ?page= opens on that view.
+if (viewFromAddress() !== "map") {
+  showView(viewFromAddress());
 }

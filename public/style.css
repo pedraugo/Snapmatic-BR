@@ -11,7 +11,8 @@
   /* Derived from the text colour, so they follow the theme on their own. */
   --ui-line: color-mix(in oklch, var(--ui-text) 14%, transparent);
   --ui-text-dim: color-mix(in oklch, var(--ui-text) 72%, transparent);
-  --ui-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* Lato comes from Google Fonts, linked in index.html: the rest stand in until it loads. */
+  --ui-font: "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif;
 
   /* Sunset gradient, the same in both themes. */
   --accent-stops:
@@ -25,6 +26,13 @@
   --pin-treasures: #2a62c9;
   --pin-animals: #8a5a2c;
   --pin-ramps: #d23b30;
+
+  /* Trophy grades, and the mark on what is done. */
+  --grade-platinum: #7c9cc0;
+  --grade-gold: #d4a017;
+  --grade-silver: #939ba6;
+  --grade-bronze: #b56b3a;
+  --ui-done: #2a9d5c;
 }
 
 /* Dark theme: follows the browser's setting, which follows the device's unless changed. */
@@ -54,11 +62,14 @@ body {
   flex-direction: column;
   background: var(--ui-background);
   color: var(--ui-text);
+  font-family: var(--ui-font);
 }
 
+/* Leaflet sets a font of its own on the map container: this puts the page's one back. */
 #map {
   flex: 1 1 0;
   min-height: 0;
+  font-family: var(--ui-font);
 }
 
 /* Read by screen readers and search engines, not drawn: the page title sits here. */
@@ -92,7 +103,8 @@ body {
   background: #2f90b0;
 }
 
-/* Toolbar: a vertical strip of square icon cells in the foreground colour. */
+/* Toolbar: a vertical strip of icon cells in the foreground colour. The cells are 4px wider than
+   they are tall, which leaves the layer list's scrollbar some room beside the icons. */
 .toolbar {
   position: fixed;
   top: 16px;
@@ -109,7 +121,7 @@ body {
   position: relative;
   display: grid;
   place-items: center;
-  width: 52px;
+  width: 56px;
   height: 52px;
   padding: 0;
   border: 0;
@@ -180,13 +192,28 @@ body {
 .toolbar__layers {
   /* One cell wide whatever happens: where a scrollbar takes up room, it lies over the cells'
      right edge instead of widening the toolbar. */
-  width: 52px;
+  width: 56px;
   max-height: 256px;
   /* Reaches over the toolbar's left border, where a selected cell draws its accent line. */
   margin-left: -2px;
   padding-left: 2px;
   overflow: hidden auto;
   overscroll-behavior: contain;
+}
+
+/* On a phone the cells and their icons are smaller, down to the least that is still easy to tap.
+   The list's height shrinks by the same share, so it shows as many cells as before. */
+@media (max-width: 767px) {
+  .toolbar__button {
+    width: 48px;
+    height: 44px;
+    font-size: 20px;
+  }
+
+  .toolbar__layers {
+    width: 48px;
+    max-height: 216px;
+  }
 }
 
 /* The scrollbar of what scrolls, this list and the pages: a slim bar in the text
@@ -257,8 +284,10 @@ body {
   white-space: nowrap;
 }
 
+/* The toolbar's tooltip is set in title case: the pins' stay in capitals. */
 .toolbar__button::after {
   content: attr(data-tooltip);
+  text-transform: capitalize;
   position: absolute;
   top: 50%;
   left: calc(100% + 12px);
@@ -306,9 +335,9 @@ body {
   border: 0;
   background: none;
   color: var(--ui-text-dim);
-  font: 600 10px/1 var(--ui-font);
+  font: 400 9px/1 var(--ui-font);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
+  text-transform: capitalize;
   cursor: pointer;
   transition:
     background-color 0.12s,
@@ -336,6 +365,11 @@ body {
   .navbar__button {
     letter-spacing: 0.02em;
   }
+}
+
+/* Only the current cell's label is bold: the rest stay regular. */
+.navbar__button[aria-current="page"] {
+  font-weight: 700;
 }
 
 /* Accent line above the current cell, covering the navbar's top border. */
@@ -436,6 +470,49 @@ body {
   text-transform: uppercase;
 }
 
+/* A title with a button at its side, the button as tall as the row. */
+.page__header {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+}
+
+.page__action {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  border: 0;
+  background: none;
+  color: var(--ui-text-dim);
+  font: 600 10px/1 var(--ui-font);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+
+.page__action i {
+  font-size: 20px;
+}
+
+.page__action:focus-visible {
+  background: var(--ui-selected);
+  color: var(--ui-text);
+  outline: 2px solid var(--ui-text);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .page__action:hover {
+    background: var(--ui-selected);
+    color: var(--ui-text);
+  }
+}
+
 .page__hint {
   margin: 0;
   padding: 14px 20px 18px;
@@ -506,33 +583,86 @@ body {
   height: 8px;
 }
 
-/* Trophies: how many there are of each grade, then one row for each trophy. */
+/* Trophies: a bar running from the trophies earned to all there are, under it how many of each
+   grade are earned, then one row for each trophy. */
 .trophy-summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
+  --bar: var(--grade-gold);
+
+  display: grid;
+  gap: 12px;
   margin: 0;
   padding: 14px 20px;
   border-top: 1px solid var(--ui-line);
   font-size: 12px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.trophy-summary__progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.trophy-summary__progress .progress__track {
+  flex: 1;
+}
+
+/* The grades side by side in the middle of the row, a gap between one and the next. Each has a
+   trophy in its grade's colour in front of it. */
+.trophy-summary__grades {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.trophy-summary span {
-  display: inline-flex;
+.trophy-summary__grades span {
+  display: flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
-.trophy-summary i,
-.trophy > i {
-  color: var(--grade);
-}
-
-.trophy-summary i {
+.trophy-summary__grades i {
   font-size: 16px;
+}
+
+/* On a phone the grades are set smaller and closer, so the four still share one row. */
+@media (max-width: 767px) {
+  .trophy-summary__grades {
+    column-gap: 10px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+
+  .trophy-summary__grades span {
+    gap: 4px;
+  }
+
+  .trophy-summary__grades i {
+    font-size: 14px;
+  }
+}
+
+/* A narrow phone has no room to spare once every trophy is earned, so there they sit tighter still. */
+@media (max-width: 380px) {
+  .trophy-summary__grades {
+    column-gap: 8px;
+    letter-spacing: 0;
+  }
+
+  .trophy-summary__grades span {
+    gap: 3px;
+  }
+}
+
+.trophy-summary__grades i,
+.trophy__icon {
+  color: var(--grade);
 }
 
 .trophy-list {
@@ -542,12 +672,7 @@ body {
   list-style: none;
 }
 
-/* Icon on the left, name and grade on one line, the description under them. */
 .trophy {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 4px 12px;
-  padding: 12px 0;
   border-top: 1px solid var(--ui-line);
 }
 
@@ -555,9 +680,62 @@ body {
   border-top: 0;
 }
 
-.trophy > i {
+/* The whole row is one button, pressed while the trophy is marked as earned: the earned mark on
+   the left, then the trophy, then the name with the description under it. The grade stands at the
+   right, halfway up the row. */
+.trophy__button {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trophy__button:focus-visible {
+  outline: 2px solid var(--ui-text);
+  outline-offset: 2px;
+}
+
+/* A hidden trophy still masked: nothing to click, and its name and mark step back. */
+.trophy__button:disabled {
+  cursor: default;
+}
+
+.trophy__button:disabled .trophy__name {
+  color: var(--ui-text-dim);
+}
+
+.trophy__button:disabled .trophy__check {
+  opacity: 0.35;
+}
+
+/* Both icons stand halfway up the row, level with each other and with the grade. */
+.trophy__icon,
+.trophy__check {
   grid-row: 1 / 3;
+  align-self: center;
   font-size: 24px;
+}
+
+/* An empty circle until the trophy is earned, then a filled check. */
+.trophy__check {
+  color: var(--ui-text-dim);
+}
+
+@media (hover: hover) {
+  .trophy__button:hover:not(:disabled) .trophy__check {
+    color: var(--ui-text);
+  }
+}
+
+.trophy__button[aria-pressed="true"] .trophy__check {
+  color: var(--ui-done);
 }
 
 .trophy__name {
@@ -566,48 +744,36 @@ body {
   line-height: 1.4;
 }
 
-/* Marks a trophy the console keeps secret until it is earned. */
-.trophy__tag {
-  margin-left: 8px;
-  padding: 2px 6px;
-  background: var(--ui-selected);
-  color: var(--ui-text-dim);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  vertical-align: 1px;
-}
-
 .trophy__grade {
+  grid-row: 1 / 3;
+  grid-column: 4;
+  align-self: center;
   color: var(--ui-text-dim);
   font-size: 10px;
-  font-weight: 600;
-  line-height: 1.8;
+  font-weight: 400;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
+  text-transform: capitalize;
 }
 
 .trophy__description {
-  grid-column: 2 / 4;
-  margin: 0;
+  grid-column: 3;
   color: var(--ui-text-dim);
   font-size: 12px;
   line-height: 1.5;
 }
 
 .trophy--platinum {
-  --grade: #7c9cc0;
+  --grade: var(--grade-platinum);
 }
 
 .trophy--gold {
-  --grade: #d4a017;
+  --grade: var(--grade-gold);
 }
 
 .trophy--silver {
-  --grade: #939ba6;
+  --grade: var(--grade-silver);
 }
 
 .trophy--bronze {
-  --grade: #b56b3a;
+  --grade: var(--grade-bronze);
 }

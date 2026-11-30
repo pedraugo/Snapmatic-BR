@@ -84,6 +84,13 @@
       integrity="sha256-VVmAaDpYLBkQqVRki0rjj1jXbnl/Ar/cLF6BeQHm1Pw="
       crossorigin=""
     />
+    <!-- Lato, the interface font: regular and bold are the only weights the styles ask for. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap"
+    />
     <link rel="stylesheet" href="../public/style.css" />
   </head>
   <body>
@@ -204,13 +211,23 @@
     <!-- The pages the navbar shows in place of the map, one at a time. script.js fills them. -->
     <section class="page" id="trophies" aria-labelledby="trophies-title" hidden>
       <div class="page__panel">
-        <h2 class="page__title" id="trophies-title">Troféus</h2>
-        <!-- Both filled from assets/trophies.js the first time the page opens. -->
+        <div class="page__header">
+          <h2 class="page__title" id="trophies-title">Troféus</h2>
+          <!-- The console keeps some trophies secret until they are earned, and so does this page
+               until this button is pressed: script.js swaps its icon and label. -->
+          <button type="button" class="page__action" id="trophies-reveal">
+            <i class="ph ph-eye" aria-hidden="true"></i>
+            <span>Mostrar ocultos</span>
+          </button>
+        </div>
+        <!-- Both filled from assets/trophies.js the first time the page opens. Each row of the list
+             is a button that marks its trophy as earned. -->
         <p class="trophy-summary" id="trophies-summary"></p>
         <ul class="trophy-list" id="trophies-list"></ul>
         <p class="page__hint">
-          Lista de lançamento do PS5. Os troféus marcados como ocultos ficam escondidos no console
-          até serem ganhos.
+          Clique em um troféu para marcá-lo como ganho: ele entra no progresso do perfil. Os troféus
+          ocultos do console ficam escondidos até você usar Mostrar ocultos. Lista de lançamento do
+          PS5.
         </p>
       </div>
     </section>
@@ -221,8 +238,8 @@
         <!-- Filled each time the page opens. -->
         <ul class="progress-list" id="profile-progress"></ul>
         <p class="page__hint">
-          Clique em um pin no mapa para marcá-lo como encontrado. O progresso fica salvo neste
-          navegador.
+          Clique em um pin no mapa para marcá-lo como encontrado, ou em um troféu para marcá-lo como
+          ganho. O progresso fica salvo neste navegador.
         </p>
       </div>
     </section>
