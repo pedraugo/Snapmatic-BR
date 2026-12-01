@@ -166,6 +166,21 @@
           <i class="ph ph-share-network" aria-hidden="true"></i>
         </a>
       </div>
+      <!-- The address of the place under the pin, from assets/map.js, shown only where one is known:
+           the landmark there, its street and its district. The data is gtadb.org's, credited
+           beside it as its CC BY 4.0 licence asks. -->
+      <p class="share__address" id="share-address" hidden>
+        <i class="ph ph-map-pin" aria-hidden="true"></i>
+        <span class="share__address-text" id="share-address-text"></span>
+        <a
+          class="share__credit"
+          href="https://map.gtadb.org"
+          target="_blank"
+          rel="noopener"
+          title="Endereços: GTA VI Landmarks Data, gtadb.org, CC BY 4.0"
+          >gtadb.org</a
+        >
+      </p>
     </div>
 
     <nav class="toolbar" aria-label="Controles do mapa">
@@ -504,6 +519,7 @@
     <script src="assets/trophies.js"></script>
     <script src="assets/news.js"></script>
     <script src="assets/regions.js"></script>
+    <script src="assets/map.js"></script>
     <script src="../public/script.js"></script>
   </body>
 </html>

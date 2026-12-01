@@ -38,6 +38,7 @@ scripts/
   og.py          Desenha a imagem de compartilhamento de cada página (precisa do Chrome)
   tiles.py       Converte os tiles PNG de src/tiles/ em JPG (precisa do sips, do macOS)
   news.py        Avisa se saíram patch notes da Rockstar que src/assets/news.js ainda não tem
+  map.py         Escreve src/assets/map.js com os locais e endereços do gtadb.org (CC BY 4.0)
 tests/
   browser.mjs    Abre o site no Chrome headless para os testes (precisa do Chrome)
   *.test.mjs     Testes de cada parte do site, rodados com `npm test`; não vão para dist/

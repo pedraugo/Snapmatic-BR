@@ -369,3 +369,81 @@ test("an older link with ?page=share opens Compartilhar there and moves to /shar
     name: "Jason",
   });
 });
+
+// The address under the bar: the landmark of assets/map.js under the pin, its street and district.
+function readAddress() {
+  const line = document.querySelector("#share-address");
+
+  return {
+    shown: !line.hidden && line.getBoundingClientRect().height > 0,
+    text: document.querySelector("#share-address-text").textContent,
+    credit: line.querySelector(".share__credit")?.href,
+  };
+}
+
+// Moves the map to a place, on Compartilhar, and reads the address line there.
+const addressAt = (place) => `() => {
+  document.querySelector('.navbar__button[data-view="share"]').click();
+  const place = ${place};
+  map.setView([place.lat, place.lon], 6, { animate: false });
+
+  return (${readAddress})();
+}`;
+
+test("on a landmark the bar names it, its street and its district, and credits gtadb.org", async () => {
+  const address = await site.visit(
+    "/",
+    addressAt(`PLACES.find((place) => place.name === "Dominion Hotel")`),
+  );
+
+  assert.equal(address.shown, true);
+  assert.equal(address.text, "Dominion Hotel, Shore Dr, Ocean Beach, Vice Beach");
+  assert.equal(address.credit, "https://map.gtadb.org/");
+});
+
+test("away from any landmark with a name the bar names the district alone", async () => {
+  const address = await site.visit(
+    "/",
+    addressAt(`PLACES.find(
+      (place) =>
+        !place.name &&
+        !place.street &&
+        place.area &&
+        PLACES.every(
+          (other) =>
+            !(other.name || other.street) ||
+            (other.lat - place.lat) ** 2 + (other.lon - place.lon) ** 2 > 16,
+        ),
+    )`),
+  );
+
+  assert.equal(address.shown, true);
+  assert.ok(address.text && !address.text.includes("undefined"), address.text);
+});
+
+test("out at sea, far from every landmark, the bar has no address line", async () => {
+  const address = await site.visit("/", addressAt(`({ lat: -680, lon: 520 })`));
+
+  assert.equal(address.shown, false);
+});
+
+test("the address follows the pin as the map moves, and leaves with Compartilhar", async () => {
+  const address = await site.visit(
+    "/",
+    `() => {
+      document.querySelector('.navbar__button[data-view="share"]').click();
+      map.setView([-680, 520], 6, { animate: false });
+      const before = (${readAddress})();
+      const hotel = PLACES.find((place) => place.name === "Dominion Hotel");
+      map.setView([hotel.lat, hotel.lon], 6, { animate: false });
+      const after = (${readAddress})();
+      document.querySelector('.navbar__button[data-view="map"]').click();
+
+      return { before, after, barShown: !document.querySelector(".share").hidden };
+    }`,
+  );
+
+  assert.equal(address.before.shown, false);
+  assert.equal(address.after.shown, true);
+  assert.equal(address.barShown, false);
+});

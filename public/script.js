@@ -1110,6 +1110,8 @@ const shareBar = document.querySelector(".share");
 const shareLink = document.querySelector("#share-link");
 const shareCopy = document.querySelector("#share-copy");
 const shareSend = document.querySelector("#share-send");
+const shareAddress = document.querySelector("#share-address");
+const shareAddressText = document.querySelector("#share-address-text");
 const toolbar = document.querySelector(".toolbar");
 const tabs = document.querySelectorAll(".navbar__button");
 const pages = {
@@ -1250,6 +1252,51 @@ function updateShareBar() {
   shareSend.href = `https://wa.me/?text=${encodeURIComponent(`${opening}\n\n${link}`)}`;
 }
 
+// The address of the place under the pin, from PLACES in assets/map.js: the nearest landmark with a
+// name or a street, as "Dominion Hotel, Shore Dr, Ocean Beach, Vice Beach", or, with none that
+// close, the district of the nearest landmark of any kind, or null out at sea and in the wilds. The
+// map's units are about 32 metres of the game: a landmark counts within about 100 metres, as gtadb's
+// own geocoder has it, and a district within about 800.
+const PLACE_RADIUS = 3.2;
+const AREA_RADIUS = 25;
+
+function addressAt(lat, lon) {
+  let place = null;
+  let placeDistance = PLACE_RADIUS ** 2;
+  let area = null;
+  let areaDistance = AREA_RADIUS ** 2;
+
+  for (const candidate of PLACES) {
+    const distance = (candidate.lat - lat) ** 2 + (candidate.lon - lon) ** 2;
+
+    if ((candidate.name || candidate.street) && distance <= placeDistance) {
+      place = candidate;
+      placeDistance = distance;
+    }
+
+    if (candidate.area && distance <= areaDistance) {
+      area = candidate.area;
+      areaDistance = distance;
+    }
+  }
+
+  if (place) {
+    return [place.name, place.street, place.area].filter(Boolean).join(", ");
+  }
+
+  return area;
+}
+
+// The address line of the share bar, there only while the pin is on a place with one.
+function updateShareAddress() {
+  const { lat, lng } = map.getCenter();
+  const address = addressAt(lat, lng);
+
+  shareAddress.hidden = !address;
+  shareAddressText.textContent = address ?? "";
+  shareAddressText.title = address ?? "";
+}
+
 // Copiar: the link goes to the clipboard, and the button says so for a moment.
 const COPIED_FOR = 2000; // milliseconds
 let copiedTimer;
@@ -1321,6 +1368,7 @@ function showView(view) {
   // After the map has measured itself, so the bar's link names the place as it is on screen.
   if (view === "share") {
     updateShareBar();
+    updateShareAddress();
   }
 }
 
@@ -1357,6 +1405,13 @@ map.on("moveend", () => {
   if (currentView === "share") {
     setAddress(addressOf("share"), { replace: true });
     updateShareBar();
+  }
+});
+
+// The address follows the pin as the map moves, not only once it stops.
+map.on("move", () => {
+  if (currentView === "share") {
+    updateShareAddress();
   }
 });
 
