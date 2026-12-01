@@ -193,7 +193,7 @@ test("pins are drawn in white ink on the light theme and in black ink on the dar
     map.panTo([CARDS[0].lat, CARDS[0].lon], { animate: false });
     await wait(300);
 
-    const pin = getComputedStyle(document.querySelector(".pin--cards"));
+    const pin = getComputedStyle(document.querySelector(".pin--cards > .blip"));
 
     return { border: pin.borderTopColor, icon: pin.color, fill: pin.backgroundColor };
   };
@@ -271,5 +271,31 @@ test("a phone or tablet draws no more than 50 at once", async () => {
       counts.some(({ shown }) => shown > 0),
       `${width}px: the map does show pins`,
     );
+  }
+});
+
+test("a pin or bubble swells from its own middle, so it never wanders off its point", async () => {
+  const offsets = await site.visit("/", () => {
+    // Caught as small as it starts: the inner box at 60%, the outer one where Leaflet put it.
+    const swell = document.createElement("style");
+
+    swell.textContent = ".blip { animation: none !important; transform: scale(0.6); }";
+    document.head.append(swell);
+
+    return [...document.querySelectorAll(".pin, .pin-cluster")].slice(0, 5).map((item) => {
+      const outer = item.getBoundingClientRect();
+      const inner = item.firstChild.getBoundingClientRect();
+
+      return [
+        Math.round(outer.left + outer.width / 2 - (inner.left + inner.width / 2)),
+        Math.round(outer.top + outer.height / 2 - (inner.top + inner.height / 2)),
+      ];
+    });
+  });
+
+  assert.ok(offsets.length > 0);
+
+  for (const offset of offsets) {
+    assert.deepEqual(offset, [0, 0]);
   }
 });

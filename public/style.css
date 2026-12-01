@@ -759,8 +759,15 @@ body {
 }
 
 /* Pins: blips as the game draws them, a square with rounded corners in the layer's colour, with
-   border and icon in the theme's ink: white on the light theme, black on the dark. */
-.pin {
+   border and icon in the theme's ink: white on the light theme, black on the dark. Leaflet places
+   the outer box; the blip is drawn on the box inside it, which fills it. */
+.pin,
+.pin-cluster {
+  display: grid;
+  cursor: pointer;
+}
+
+.pin > .blip {
   display: grid;
   place-items: center;
   box-sizing: border-box;
@@ -770,7 +777,6 @@ body {
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
   color: var(--pin-ink);
   font-size: 16px;
-  cursor: pointer;
 }
 
 .pin--cards {
@@ -811,7 +817,7 @@ body {
 
 /* Cluster: a square standing for the pins it gathers, the same shape as a pin, with their count in
    the middle and a border in the sunset gradient. It grows with the count. */
-.pin-cluster {
+.pin-cluster > .blip {
   display: grid;
   place-items: center;
   box-sizing: border-box;
@@ -826,16 +832,62 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.pin-cluster--large {
+.pin-cluster--large > .blip {
   font-size: 13px;
+}
+
+/* Gathering and parting. When the zoom changes, pins glide into their bubble and out of it: the
+   cluster library moves them with transform and fades them with opacity, and finishes after 300ms,
+   so the glide keeps to that time, on a gentler curve than the library's own. A bubble or pin that
+   comes into being swells into place: its inner box grows from the middle, while Leaflet keeps the
+   outer one on its point. */
+.leaflet-cluster-anim .leaflet-marker-icon {
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease;
+}
+
+.leaflet-cluster-spider-leg {
+  transition:
+    stroke-dashoffset 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-opacity 0.3s ease;
+}
+
+@keyframes pin-swell {
+  from {
+    transform: scale(0.6);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+.blip {
+  animation: pin-swell 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* For those who ask their device for less motion: no swelling, and the shortest of glides. */
+@media (prefers-reduced-motion: reduce) {
+  .blip {
+    animation: none;
+  }
+
+  .leaflet-cluster-anim .leaflet-marker-icon,
+  .leaflet-cluster-spider-leg {
+    transition-duration: 0.01s;
+  }
 }
 
 /* A found pin goes dark and keeps its layer colour only in its border and its check. */
 .pin--found {
+  opacity: 0.85;
+}
+
+.pin--found > .blip {
   border-color: var(--pin);
   background: #14171c;
   color: var(--pin);
-  opacity: 0.85;
 }
 
 /* Pages, for the trophies and the profile: shown in place of the map. On a phone a page is flat,

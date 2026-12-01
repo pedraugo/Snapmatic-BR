@@ -216,6 +216,10 @@ function dumpPage(chrome, profile, url) {
     "--hide-scrollbars",
     "--no-first-run",
     "--no-default-browser-check",
+    // Headless Chrome does not move CSS animations along, and a pin caught mid-swell throws the
+    // cluster's layout off. The site leaves them out for visitors who ask for less motion, so the
+    // tests ask for that too.
+    "--force-prefers-reduced-motion",
     `--user-data-dir=${profile}`,
     `--window-size=${WINDOW.join(",")}`,
     `--virtual-time-budget=${TIME_BUDGET}`,

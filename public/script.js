@@ -287,7 +287,9 @@ const pinKey = (id, { lat, lon }) => `${id}:${lat},${lon}`;
 function pinIcon(id, icon, isFound) {
   return L.divIcon({
     className: `pin pin--${id}${isFound ? " pin--found" : ""}`,
-    html: `<i class="${isFound ? "ph ph-check" : `ph-fill ${icon}`}" aria-hidden="true"></i>`,
+    // The blip is drawn on an inner box: Leaflet moves the outer one into place, and the inner one
+    // can then swell as it appears without being thrown off its point.
+    html: `<span class="blip"><i class="${isFound ? "ph ph-check" : `ph-fill ${icon}`}" aria-hidden="true"></i></span>`,
     iconSize: [28, 28],
   });
 }
@@ -465,7 +467,7 @@ const pinsGroup = L.markerClusterGroup({
 
     return L.divIcon({
       className: `pin-cluster pin-cluster--${size}`,
-      html: `<span>${count}</span>`,
+      html: `<span class="blip">${count}</span>`,
       iconSize: { small: [32, 32], medium: [38, 38], large: [44, 44] }[size],
     });
   },
