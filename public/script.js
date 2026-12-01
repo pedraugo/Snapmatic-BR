@@ -464,7 +464,173 @@ profileName.addEventListener("input", () => {
   } catch {
     // Storage blocked or full: the name then lasts only until the page closes.
   }
+
+  updateShareProfile();
 });
+
+// The console the player plays on, "ps" or "xbox", or none; kept in this browser like the name.
+const CONSOLE_STORAGE_KEY = "snapmatic:console";
+const CONSOLES = { ps: "PlayStation", xbox: "Xbox" };
+const profileConsole = document.querySelector("#profile-console");
+
+try {
+  const stored = localStorage.getItem(CONSOLE_STORAGE_KEY);
+
+  profileConsole.value = stored in CONSOLES ? stored : "";
+} catch {
+  // Storage blocked: no console chosen.
+}
+
+profileConsole.addEventListener("change", () => {
+  try {
+    localStorage.setItem(CONSOLE_STORAGE_KEY, profileConsole.value);
+  } catch {
+    // Storage blocked or full: the choice then lasts only until the page closes.
+  }
+});
+
+// Sharing the profile. The link carries the profile itself, as JSON in ?data=:
+//   {"name":"Lucia","console":"ps","cards":120,"meditation":3,…,"trophies":12}
+// with how many pins of each layer are found, by layer id, and how many trophies are earned. The
+// JSON goes in base64url, which keeps the link short and free of escapes: /profile?data=eyJuYW1l…
+// It hides nothing, anyone can decode it, and it is not meant to. A profile needs a name to be
+// shared, so whoever opens it knows whose it is.
+const DATA_PARAM = "data";
+const NAME_MAX = 32;
+const profileShare = document.querySelector("#profile-share");
+const profileLink = document.querySelector("#profile-link");
+const profileCopy = document.querySelector("#profile-copy");
+const profileSend = document.querySelector("#profile-send");
+const profileShareNote = document.querySelector("#profile-share-note");
+
+// The visitor's own profile, as the link carries it.
+function ownProfileData() {
+  const data = { name: profileName.value.trim().slice(0, NAME_MAX) };
+
+  if (profileConsole.value in CONSOLES) {
+    data.console = profileConsole.value;
+  }
+
+  for (const [id, { pins }] of Object.entries(PIN_LAYERS)) {
+    data[id] = pins.filter((pin) => found.has(pinKey(id, pin))).length;
+  }
+
+  data.trophies = TROPHIES.filter((trophy) => earned.has(trophy.name)).length;
+
+  return data;
+}
+
+// Text to base64url and back, through UTF-8, so a name with accents survives the trip.
+function toBase64Url(text) {
+  const bytes = new TextEncoder().encode(text);
+
+  return btoa(String.fromCharCode(...bytes))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replace(/=+$/, "");
+}
+
+function fromBase64Url(code) {
+  const base64 = code.replaceAll("-", "+").replaceAll("_", "/");
+  const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+
+  return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+}
+
+function ownProfileLink() {
+  const url = new URL(SITE_PATH + "profile", location.origin);
+
+  url.searchParams.set(DATA_PARAM, toBase64Url(JSON.stringify(ownProfileData())));
+
+  return url.href;
+}
+
+// The link box at the foot of the profile: the link and the WhatsApp message that carries it, kept
+// up to date with the name, the console and the progress. With no name there is nothing to share.
+function updateShareProfile() {
+  const name = profileName.value.trim();
+
+  profileShareNote.hidden = Boolean(name);
+  profileCopy.disabled = !name;
+  profileSend.setAttribute("aria-disabled", String(!name));
+
+  if (!name) {
+    profileLink.value = "";
+    profileSend.removeAttribute("href");
+    return;
+  }
+
+  const link = ownProfileLink();
+  const message = `Veja o progresso de ${name} em GTA VI no Snapmatic\n\n${link}`;
+
+  profileLink.value = link;
+  profileSend.href = `https://wa.me/?text=${encodeURIComponent(message)}`;
+}
+
+profileConsole.addEventListener("change", updateShareProfile);
+
+// Copiar: the link goes to the clipboard, and the button says so for a moment.
+const PROFILE_COPIED_FOR = 2000; // milliseconds
+let profileCopiedTimer;
+
+profileCopy.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(profileLink.value);
+  } catch {
+    // No clipboard here, or no leave to write to it: the link is selected, ready to copy by hand.
+    profileLink.select();
+    return;
+  }
+
+  profileCopy.textContent = "Copiado";
+  clearTimeout(profileCopiedTimer);
+  profileCopiedTimer = setTimeout(() => {
+    profileCopy.textContent = "Copiar";
+  }, PROFILE_COPIED_FOR);
+});
+
+// A press on the link selects all of it.
+profileLink.addEventListener("focus", () => profileLink.select());
+
+// No call here as the page loads: the link needs the site's address, worked out further down, and
+// renderProgress writes it each time the profile opens. Until then index.html has the box off.
+
+// Someone else's profile, from ?data= in the address: null when there is none, { invalid: true }
+// when it cannot be read. Only what is expected is taken from it, every count a whole number
+// between none and all there are, so a link cannot show more than the game holds.
+function sharedProfile() {
+  const raw = new URLSearchParams(location.search).get(DATA_PARAM);
+
+  if (raw === null) {
+    return null;
+  }
+
+  let data;
+
+  // Base64url, or plain JSON as the first links carried it.
+  try {
+    data = JSON.parse(raw.trimStart().startsWith("{") ? raw : fromBase64Url(raw));
+  } catch {
+    return { invalid: true };
+  }
+
+  const name = typeof data?.name === "string" ? data.name.trim().slice(0, NAME_MAX) : "";
+
+  if (!name) {
+    return { invalid: true };
+  }
+
+  const count = (value, total) => Math.min(total, Math.max(0, Math.floor(Number(value)) || 0));
+  const counts = {};
+
+  for (const [id, { pins }] of Object.entries(PIN_LAYERS)) {
+    counts[id] = count(data[id], pins.length);
+  }
+
+  counts.trophies = count(data.trophies, TROPHIES.length);
+
+  return { name, console: CONSOLES[data.console] ?? null, counts };
+}
 
 const profileGauge = document.querySelector("#profile-gauge");
 const profileProgress = document.querySelector("#profile-progress");
@@ -506,12 +672,46 @@ function progressRow({ label, icon, color, count, total }) {
   return row;
 }
 
+const profileTitle = document.querySelector("#profile-title");
+const sharedBand = document.querySelector("#shared-profile");
+const ownControls = document.querySelector("#own-profile");
+const profileHint = document.querySelector("#profile-hint");
+
+// The profile on screen: someone else's when the address carries one, the visitor's own otherwise.
 function renderProgress() {
+  const shared = sharedProfile();
+  const showsShared = Boolean(shared && !shared.invalid);
+  const counts = showsShared ? shared.counts : ownProfileData();
+
+  sharedBand.hidden = !shared;
+  ownControls.hidden = showsShared;
+  profileHint.hidden = showsShared;
+  profileShare.hidden = showsShared;
+
+  // The link carries the progress, so it is written again each time the profile opens.
+  updateShareProfile();
+  profileTitle.textContent = showsShared ? `Perfil de ${shared.name}` : "Perfil";
+
+  if (shared) {
+    const who = sharedBand.querySelector(".shared-profile__who");
+    const title = sharedBand.querySelector(".shared-profile__title");
+
+    if (shared.invalid) {
+      title.textContent = "Link de perfil inválido";
+      who.textContent = "Não foi possível ler este perfil compartilhado. Abaixo está o seu.";
+    } else {
+      title.textContent = "Perfil compartilhado";
+      who.textContent = `Você está vendo o progresso de ${shared.name}${
+        shared.console ? ` (${shared.console})` : ""
+      }, não o seu.`;
+    }
+  }
+
   const rows = Object.entries(PIN_LAYERS).map(([id, { pins, icon }]) => ({
     label: document.querySelector(`[data-layer="${id}"]`).getAttribute("aria-label"),
     icon,
     color: `var(--pin-${id})`,
-    count: pins.filter((pin) => found.has(pinKey(id, pin))).length,
+    count: counts[id],
     total: pins.length,
   }));
 
@@ -519,7 +719,7 @@ function renderProgress() {
     label: "Troféus",
     icon: "ph-trophy",
     color: "var(--grade-gold)",
-    count: TROPHIES.filter((trophy) => earned.has(trophy.name)).length,
+    count: counts.trophies,
     total: TROPHIES.length,
   });
 
@@ -757,9 +957,12 @@ function setAddress(url, { replace = false } = {}) {
 // the map's. name is the one typed in on the profile, and is left out while there is none.
 const SHARE_PARAMS = ["lat", "lon", "zoom", "name"];
 
-// The address of a view, with the place under the pin on Compartilhar and none anywhere else.
+// The address of a view, with the place under the pin on Compartilhar and none anywhere else. A
+// shared profile's ?data= stays behind too: the navbar always leads to the visitor's own.
 function addressOf(view) {
   const url = pathOf(view);
+
+  url.searchParams.delete("data");
 
   for (const param of SHARE_PARAMS) {
     url.searchParams.delete(param);
@@ -906,8 +1109,9 @@ for (const tab of tabs) {
       return;
     }
 
-    // A new history entry only when the view changes, so back never lands on the view it left.
-    if (view !== currentView) {
+    // A new history entry only when the view changes, so back never lands on the view it left. Perfil
+    // pressed on someone else's profile is a change too: it leads to the visitor's own.
+    if (view !== currentView || new URLSearchParams(location.search).has("data")) {
       setAddress(addressOf(view));
     }
 
@@ -948,6 +1152,12 @@ window.addEventListener("popstate", () => {
 if (viewFromAddress() !== "map") {
   showView(viewFromAddress());
 }
+
+// Ver meu perfil leaves someone else's profile for the visitor's own, as a step back can undo.
+document.querySelector("#shared-profile-back").addEventListener("click", () => {
+  setAddress(addressOf("profile"));
+  showView("profile");
+});
 
 // An older link, ?page=, is moved over to the view's address, with the rest of it as it came.
 if (VIEWS_IN_PATH && new URLSearchParams(location.search).has(PAGE_PARAM)) {

@@ -330,19 +330,42 @@
     <section class="page" id="profile" aria-labelledby="profile-title" hidden>
       <div class="page__panel">
         <h2 class="page__title" id="profile-title">Perfil</h2>
-        <!-- The player's name, kept in this browser by script.js like the progress. -->
-        <label class="field">
-          <span class="field__label">Nome do perfil</span>
-          <input
-            class="field__input"
-            id="profile-name"
-            type="text"
-            maxlength="32"
-            placeholder="Seu nome"
-            autocomplete="nickname"
-            spellcheck="false"
-          />
-        </label>
+        <!-- Shown instead of the visitor's own controls when the address carries someone else's
+             profile, /profile?data=…: whose it is, and the way back to the visitor's own. -->
+        <div class="shared-profile" id="shared-profile" hidden>
+          <i class="ph ph-eye" aria-hidden="true"></i>
+          <div class="shared-profile__text">
+            <strong class="shared-profile__title">Perfil compartilhado</strong>
+            <span class="shared-profile__who"></span>
+          </div>
+          <button type="button" class="shared-profile__back" id="shared-profile-back">
+            Ver meu perfil
+          </button>
+        </div>
+        <!-- The visitor's own name and console, kept in this browser by script.js like the
+             progress. -->
+        <div class="own-profile" id="own-profile">
+          <label class="field">
+            <span class="field__label">Nome do perfil</span>
+            <input
+              class="field__input"
+              id="profile-name"
+              type="text"
+              maxlength="32"
+              placeholder="Seu nome"
+              autocomplete="nickname"
+              spellcheck="false"
+            />
+          </label>
+          <label class="field">
+            <span class="field__label">Console</span>
+            <select class="field__input field__select" id="profile-console">
+              <option value="">Não informado</option>
+              <option value="ps">PlayStation</option>
+              <option value="xbox">Xbox</option>
+            </select>
+          </label>
+        </div>
         <!-- The whole game at a glance, pins and trophies together. The dial is half a ring, each
              arc 100 units long: script.js sets how many of them are filled, and the numbers. -->
         <div
@@ -376,7 +399,37 @@
         </div>
         <!-- Filled each time the page opens. -->
         <ul class="progress-list" id="profile-progress"></ul>
-        <p class="page__hint">
+        <!-- Sharing the profile, at the foot of the page: the link, a button that copies it and one
+             that sends it by WhatsApp. All three wait for a name. script.js keeps the link up to
+             date and hides the block on someone else's profile. -->
+        <div class="field profile-share" id="profile-share">
+          <span class="field__label">Compartilhar perfil</span>
+          <div class="link-box">
+            <input
+              class="link-box__input"
+              id="profile-link"
+              type="text"
+              readonly
+              placeholder="Preencha o nome para gerar o link"
+              aria-label="Link do seu perfil"
+            />
+            <button type="button" class="link-box__copy" id="profile-copy" disabled>Copiar</button>
+            <a
+              class="link-box__send"
+              id="profile-send"
+              target="_blank"
+              rel="noopener"
+              aria-label="Enviar pelo WhatsApp"
+              aria-disabled="true"
+            >
+              <i class="ph ph-share-network" aria-hidden="true"></i>
+            </a>
+          </div>
+          <p class="field__note" id="profile-share-note">
+            O nome é obrigatório para compartilhar o perfil.
+          </p>
+        </div>
+        <p class="page__hint" id="profile-hint">
           Clique em um pin no mapa para marcá-lo como encontrado, ou em um troféu para marcá-lo como
           ganho. O progresso fica salvo neste navegador.
         </p>

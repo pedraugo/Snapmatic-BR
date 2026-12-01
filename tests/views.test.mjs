@@ -183,3 +183,31 @@ test("an address with a slash at the end, /share/, is sent on to the view, as Gi
 
   assert.deepEqual(view, { path: "share", search: "?lat=-300&lon=200&zoom=4", current: "share" });
 });
+
+test("every view opens for a visitor with a name and a console saved", async (t) => {
+  const session = await site.session();
+
+  t.after(() => session.close());
+
+  await session.visit("/", () => {
+    localStorage.setItem("snapmatic:name", "Lucia");
+    localStorage.setItem("snapmatic:console", "ps");
+  });
+
+  const opened = await session.visit("/", () => {
+    const errors = [];
+
+    addEventListener("error", (event) => errors.push(event.message));
+
+    return {
+      views: ["share", "trophies", "profile", "map"].map((view) => {
+        document.querySelector(`.navbar__button[data-view="${view}"]`).click();
+
+        return document.querySelector('.navbar__button[aria-current="page"]').dataset.view;
+      }),
+      errors,
+    };
+  });
+
+  assert.deepEqual(opened, { views: ["share", "trophies", "profile", "map"], errors: [] });
+});
