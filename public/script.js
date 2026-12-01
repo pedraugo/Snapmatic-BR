@@ -436,11 +436,18 @@ const shownLayers = loadShownLayers();
 // Every layer's pins hang from this one group, so a view without pins takes them all off at once.
 // Pins that crowd each other gather into one bubble showing how many there are, which keeps the map
 // light with hundreds of pins on: only the bubbles and the pins standing alone are drawn, and never
-// more than MAX_SHOWN of them on screen. Each zoom has its own reach, the distance in pixels within
+// more than maxShown() of them on screen: 50 on a phone or tablet, 100 on a computer. Each zoom has its own reach, the distance in pixels within
 // which pins gather: wide from afar, almost none up close, where pins stand alone. Should the screen
-// still show more than MAX_SHOWN, that zoom's reach widens until it does not. A bubble opens with a
+// still show more than maxShown(), that zoom's reach widens until it does not. A bubble opens with a
 // click, and at the closest zoom fans its pins out.
-const MAX_SHOWN = 50;
+// A phone or tablet is told apart by its touch screen, or by a narrow one: it draws fewer at once.
+const SHOWN_ON_MOBILE = 50;
+const SHOWN_ON_COMPUTER = 100;
+const isMobile = matchMedia("(pointer: coarse), (max-width: 1023px)");
+
+function maxShown() {
+  return isMobile.matches ? SHOWN_ON_MOBILE : SHOWN_ON_COMPUTER;
+}
 const CLUSTER_UNTIL = 6; // from this zoom on, pins stand alone unless the screen is too crowded
 const clusterReach = {}; // the reach each zoom has grown to
 
@@ -483,7 +490,7 @@ function countShown() {
   }).length;
 }
 
-// Widens this zoom's reach until the screen shows MAX_SHOWN pins and bubbles at most. Left alone
+// Widens this zoom's reach until the screen shows maxShown() pins and bubbles at most. Left alone
 // while a popup is open: building the group again would close it.
 const REACH_GROWTH = 1.6;
 const REACH_MOST = 600; // pixels; past this a bubble would gather half the screen
@@ -495,7 +502,7 @@ function capShown() {
 
   const zoom = map.getZoom();
 
-  while (countShown() > MAX_SHOWN && reachAt(zoom) < REACH_MOST) {
+  while (countShown() > maxShown() && reachAt(zoom) < REACH_MOST) {
     clusterReach[zoom] = Math.min(REACH_MOST, Math.max(24, reachAt(zoom) * REACH_GROWTH));
     pinsGroup.clearLayers();
 
