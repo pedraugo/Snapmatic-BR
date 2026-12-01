@@ -1,4 +1,8 @@
-# Snapmatic
+<p align="center">
+  <img src="public/logo.png" alt="Ícone do Snapmatic" width="160" />
+</p>
+
+<h1 align="center">Snapmatic.com.br</h1>
 
 Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI.
 
