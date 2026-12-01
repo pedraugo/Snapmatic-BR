@@ -109,6 +109,7 @@ test("every layer's pins open a popup, with the layer as the category", async ()
     treasures: ["TREASURES", "Tesouros de Kenton"],
     animals: ["ANIMALS", "Animais e pontos de caça"],
     ramps: ["RAMPS", "Rampas de salto"],
+    meteorites: ["METEORITES", "Meteoritos"],
   };
 
   for (const [id, [list, category]] of Object.entries(layers)) {
@@ -243,14 +244,21 @@ test("as the popup opens, the map centres pin and popup on the screen", async ()
 
 test("every pin of every layer carries a description", async () => {
   const pins = await site.visit("/", () =>
-    Object.entries({ CARDS, MAGAZINES, MEDITATION, UNDERWATER, TREASURES, ANIMALS, RAMPS }).map(
-      ([layer, list]) => ({
-        layer,
-        missing: list.filter((pin) => !pin.description?.trim()).map((pin) => pin.name),
-        regions: list.filter((pin) => /^Região: [A-Z][\w ]+\.$/.test(pin.description)).length,
-        total: list.length,
-      }),
-    ),
+    Object.entries({
+      CARDS,
+      MAGAZINES,
+      MEDITATION,
+      UNDERWATER,
+      TREASURES,
+      ANIMALS,
+      RAMPS,
+      METEORITES,
+    }).map(([layer, list]) => ({
+      layer,
+      missing: list.filter((pin) => !pin.description?.trim()).map((pin) => pin.name),
+      regions: list.filter((pin) => /^Região: [A-Z][\w ]+\.$/.test(pin.description)).length,
+      total: list.length,
+    })),
   );
 
   for (const { layer, missing, regions, total } of pins) {

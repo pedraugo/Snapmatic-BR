@@ -2,7 +2,7 @@
 
 > Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI.
 
-Mapa interativo do Grand Theft Auto VI feito por fãs, em português do Brasil. Mostra o mapa do jogo com camadas de pins para colecionáveis (cartas, pontos de meditação, revistas, livros e quadrinhos, descobertas subaquáticas, tesouros de Kenton, animais e pontos de caça, rampas de salto) e deixa o jogador marcar o que já encontrou e os troféus que já ganhou, com o progresso salvo no próprio navegador.
+Mapa interativo do Grand Theft Auto VI feito por fãs, em português do Brasil. Mostra o mapa do jogo com camadas de pins para colecionáveis (cartas, pontos de meditação, revistas, livros e quadrinhos, descobertas subaquáticas, tesouros de Kenton, animais e pontos de caça, rampas de salto, meteoritos) e deixa o jogador marcar o que já encontrou e os troféus que já ganhou, com o progresso salvo no próprio navegador.
 
 Projeto não oficial, sem vínculo com a Rockstar Games nem com a Take-Two Interactive. Grand Theft Auto, seus nomes, marcas e imagens pertencem aos respectivos donos.
 
@@ -23,6 +23,7 @@ Cada camada é um arquivo JavaScript que define uma lista de objetos `{ name, la
 - [Tesouros de Kenton](https://snapmatic.com.br/assets/treasures.js): posições dos tesouros dos pontos de mergulho do Kenton, na constante `TREASURES`.
 - [Animais e pontos de caça](https://snapmatic.com.br/assets/animals.js): posições dos pontos de caça e dos animais únicos, na constante `ANIMALS`.
 - [Rampas de salto](https://snapmatic.com.br/assets/ramps.js): posições das rampas dos saltos de acrobacia (stunt jumps), na constante `RAMPS`.
+- [Meteoritos](https://snapmatic.com.br/assets/meteorites.js): posições dos fragmentos de meteorito, na constante `METEORITES`.
 
 A lista de troféus fica em outro arquivo, sem posições:
 
