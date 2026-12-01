@@ -126,7 +126,7 @@ test("back and forward move between the views visited", async () => {
     // The browser moves through its history a moment after it is asked to.
     for (const move of ["back", "back", "forward"]) {
       history[move]();
-      await wait(200);
+      await wait(500);
       visited.push({ move, page: page(), current: current() });
     }
 

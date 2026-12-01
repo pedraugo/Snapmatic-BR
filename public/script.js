@@ -211,7 +211,7 @@ function pinIcon(id, icon, isFound) {
   return L.divIcon({
     className: `pin pin--${id}${isFound ? " pin--found" : ""}`,
     html: `<i class="${isFound ? "ph ph-check" : `ph-fill ${icon}`}" aria-hidden="true"></i>`,
-    iconSize: [30, 30],
+    iconSize: [28, 28],
   });
 }
 
@@ -232,7 +232,7 @@ function addPins(id, { pins, icon }, group) {
       marker.bindTooltip(pin.name, {
         className: "pin-tooltip",
         direction: "top",
-        offset: [0, -17],
+        offset: [0, -16],
       });
     }
 

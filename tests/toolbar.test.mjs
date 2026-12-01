@@ -179,3 +179,35 @@ test("crowded pins gather into bubbles that count them, and stand alone from zoo
   assert.equal(clusters.shown, clusters.cards, "bubbles and lone pins add up to every card");
   assert.equal(clusters.bubblesAtSix, 0, "no bubbles from zoom 6 on");
 });
+
+test("pins are drawn in white ink on the light theme and in black ink on the dark", async (t) => {
+  const session = await site.session();
+
+  t.after(() => session.close());
+
+  const read = async ({ wait }) => {
+    // Zoom first, then move: the cluster group does not lay its pins out again when both change in
+    // one jump without animation.
+    map.setZoom(6, { animate: false });
+    await wait(300);
+    map.panTo([CARDS[0].lat, CARDS[0].lon], { animate: false });
+    await wait(300);
+
+    const pin = getComputedStyle(document.querySelector(".pin--cards"));
+
+    return { border: pin.borderTopColor, icon: pin.color, fill: pin.backgroundColor };
+  };
+
+  const light = await session.visit("/", read);
+
+  assert.equal(light.border, "rgb(255, 255, 255)");
+  assert.equal(light.icon, "rgb(255, 255, 255)");
+
+  await session.visit("/", () => localStorage.setItem("snapmatic:theme", "dark"));
+
+  const dark = await session.visit("/", read);
+
+  assert.equal(dark.border, "rgb(0, 0, 0)");
+  assert.equal(dark.icon, "rgb(0, 0, 0)");
+  assert.notEqual(dark.fill, light.fill, "a brighter tone on the dark theme");
+});

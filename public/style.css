@@ -22,13 +22,17 @@
   --accent-4: oklch(82.8% 0.189 84.429);
   --accent-stops: var(--accent-1), var(--accent-2), var(--accent-3), var(--accent-4);
   --accent: linear-gradient(180deg, var(--accent-stops));
-  --pin-cards: #e0528c;
+  /* Layer colours and the ink of a pin's border and icon. The light theme draws pins in deep tones
+  with white ink, which reads at 4.3:1 or better; the dark theme, below, in bright tones with black
+  ink, at 6.9:1 or better. */
+  --pin-cards: #d6337a;
   --pin-meditation: #6f4fc4;
-  --pin-magazines: #dc6b22;
-  --pin-underwater: #2a9d5c;
+  --pin-magazines: #c75a12;
+  --pin-underwater: #1f8a4f;
   --pin-treasures: #2a62c9;
   --pin-animals: #8a5a2c;
-  --pin-ramps: #d23b30;
+  --pin-ramps: #cc3329;
+  --pin-ink: #fff;
 
   /* Trophy grades, and the mark on what is done. */
   --grade-platinum: #7c9cc0;
@@ -53,6 +57,14 @@
     --ui-selected: oklch(37.2% 0.044 257.287);
     --map-filter: url(#map-dark) saturate(1.5);
     --map-ocean: #003b5c;
+    --pin-cards: #ff6fae;
+    --pin-meditation: #a98bff;
+    --pin-magazines: #ff9a3c;
+    --pin-underwater: #3ccf7e;
+    --pin-treasures: #5aa2ff;
+    --pin-animals: #d39a5c;
+    --pin-ramps: #ff5c50;
+    --pin-ink: #000;
   }
 }
 
@@ -65,6 +77,14 @@
   --ui-selected: oklch(37.2% 0.044 257.287);
   --map-filter: url(#map-dark) saturate(1.5);
   --map-ocean: #003b5c;
+  --pin-cards: #ff6fae;
+  --pin-meditation: #a98bff;
+  --pin-magazines: #ff9a3c;
+  --pin-underwater: #3ccf7e;
+  --pin-treasures: #5aa2ff;
+  --pin-animals: #d39a5c;
+  --pin-ramps: #ff5c50;
+  --pin-ink: #000;
 }
 
 :root[data-theme="light"] {
@@ -658,16 +678,17 @@ body {
   background: linear-gradient(90deg, var(--accent-stops));
 }
 
-/* Pins: round blips coloured by layer. */
+/* Pins: blips as the game draws them, a square with rounded corners in the layer's colour, with
+   border and icon in the theme's ink: white on the light theme, black on the dark. */
 .pin {
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  border: 2px solid #fff;
-  border-radius: 50%;
+  border: 2px solid var(--pin-ink);
+  border-radius: 5px;
   background: var(--pin);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-  color: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+  color: var(--pin-ink);
   font-size: 16px;
   cursor: pointer;
 }
@@ -700,14 +721,14 @@ body {
   --pin: var(--pin-ramps);
 }
 
-/* Cluster: a bubble standing for the pins it gathers, with their count, ringed in the sunset
-   gradient. It grows with the count. */
+/* Cluster: a square standing for the pins it gathers, the same shape as a pin, with their count in
+   the middle and a border in the sunset gradient. It grows with the count. */
 .pin-cluster {
   display: grid;
   place-items: center;
   box-sizing: border-box;
   border: 3px solid transparent;
-  border-radius: 50%;
+  border-radius: 7px;
   background:
     linear-gradient(var(--ui-foreground), var(--ui-foreground)) padding-box,
     linear-gradient(135deg, var(--accent-stops)) border-box;
@@ -721,10 +742,11 @@ body {
   font-size: 13px;
 }
 
-/* A found pin goes dark and keeps its layer colour only as a ring. */
+/* A found pin goes dark and keeps its layer colour only in its border and its check. */
 .pin--found {
   border-color: var(--pin);
   background: #14171c;
+  color: var(--pin);
   opacity: 0.85;
 }
 

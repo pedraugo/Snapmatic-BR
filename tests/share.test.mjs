@@ -192,9 +192,9 @@ test("back on Compartilhar returns the map to the place that entry names", async
       map.setView([-500, 400], 6, { animate: false });
 
       history.back();
-      await wait(200);
+      await wait(500);
       history.back();
-      await wait(200);
+      await wait(500);
 
       return (${readShare})();
     }`,

@@ -96,14 +96,15 @@ PAGE = Template(
         --ui-text-dim: color-mix(in oklch, var(--ui-text) 72%, transparent);
         --ui-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
 
-        /* Sunset gradient and pin colours, as in public/style.css. */
+        /* Sunset gradient, and the pins as the light theme of public/style.css draws them, deep tones
+           with white ink, whichever theme the card is drawn in. */
         --accent-stops:
           oklch(49.1% 0.27 292.581), oklch(66.7% 0.295 322.15), oklch(71.8% 0.202 349.761),
           oklch(82.8% 0.189 84.429);
-        --pin-cards: #e0528c;
+        --pin-cards: #d6337a;
         --pin-meditation: #6f4fc4;
-        --pin-magazines: #dc6b22;
-        --pin-underwater: #2a9d5c;
+        --pin-magazines: #c75a12;
+        --pin-underwater: #1f8a4f;
       }
 
       html,
@@ -138,9 +139,9 @@ PAGE = Template(
         width: ${pin}px;
         height: ${pin}px;
         border: 2px solid #fff;
-        border-radius: 50%;
+        border-radius: 5px;
         background: var(--pin);
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
         color: #fff;
         font-size: 15px;
       }
@@ -247,19 +248,6 @@ PAGE = Template(
         letter-spacing: 0.12em;
         text-transform: uppercase;
       }
-
-      .badge {
-        right: 0;
-        bottom: 0;
-        margin: 0;
-        padding: 12px 17px 11px;
-        background: var(--ui-foreground);
-        font-size: 13px;
-        font-weight: 700;
-        line-height: 1;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
     </style>
   </head>
   <body>
@@ -276,7 +264,6 @@ PAGE = Template(
       $legend
     </ul>
     <p class="url">snapmatic.com.br</p>
-    <p class="badge">Projeto de fãs, não oficial</p>
   </body>
 </html>
 """

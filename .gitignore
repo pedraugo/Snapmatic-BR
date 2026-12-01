@@ -8,6 +8,10 @@
 node_modules/
 dist/
 
+# Python bytecode, written when a script is run or checked
+__pycache__/
+*.pyc
+
 # Logs
 *.log
 
