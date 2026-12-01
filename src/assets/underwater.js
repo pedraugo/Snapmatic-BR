@@ -1,5 +1,7 @@
 // Underwater discovery positions, in this map's Leaflet coordinates (see the README).
-// Source: gta6-maps.net. `description` names the region of the map the pin lies in.
+// Source: gta6-maps.net. `description` says where exactly the item lies, translated to Portuguese
+// from gta.wiki, PowerPyx and other guides; an item none of them places for sure keeps the region of
+// the map it lies in, from gta6-maps.net.
 const UNDERWATER = [
   {"name": "Aquatic Bones", "lat": -463.406, "lon": 141.406, "description": "Região: Leonida Keys."},
   {"name": "Bobcat Key Carcass", "lat": -467.875, "lon": 195.656, "description": "Região: Vice City."},
@@ -14,10 +16,10 @@ const UNDERWATER = [
   {"name": "Freighter Wreck", "lat": -569.75, "lon": 334.469, "description": "Região: Leonida Keys."},
   {"name": "Kraken Sculpture", "lat": -429.688, "lon": 451.344, "description": "Região: Vice City."},
   {"name": "Leonida Bay Carcass", "lat": -492.438, "lon": 191.438, "description": "Região: Leonida Keys."},
-  {"name": "Nuestra Señora de la Noche", "lat": -598.719, "lon": 292.938, "description": "Região: Leonida Keys."},
-  {"name": "Nuestra Señora de la Ética Laxa", "lat": -609.562, "lon": 274.062, "description": "Região: Leonida Keys."},
-  {"name": "Nuestra Señora del Ocio", "lat": -540.688, "lon": 359.75, "description": "Região: Leonida Keys."},
-  {"name": "Nuestra Señora Lujuriosa", "lat": -591.062, "lon": 287.719, "description": "Região: Leonida Keys."},
+  {"name": "Nuestra Señora de la Noche", "lat": -598.719, "lon": 292.938, "description": "A sudeste da ponta de Key Lento. Escolha o círculo de busca mais perto da ilha, não o que fica perto de Abismo Key."},
+  {"name": "Nuestra Señora de la Ética Laxa", "lat": -609.562, "lon": 274.062, "description": "Mais ao sul que o La Noche, perto de Abismo Key."},
+  {"name": "Nuestra Señora del Ocio", "lat": -540.688, "lon": 359.75, "description": "A leste de Key Lento, a nordeste da loja do Kenton, depois da ilhota. É o naufrágio da missão Island Dreams."},
+  {"name": "Nuestra Señora Lujuriosa", "lat": -591.062, "lon": 287.719, "description": "Na mesma cadeia de ilhas: logo a sudoeste da ilha em forma de gancho, entre ela e a ilha mais comprida ao sul."},
   {"name": "Old Shipwreck", "lat": -573.469, "lon": 350.0, "description": "Região: Leonida Keys."},
   {"name": "Sailboat Wreck", "lat": -545.406, "lon": 356.719, "description": "Região: Leonida Keys."},
   {"name": "Selfie Circle", "lat": -314.25, "lon": 124.906, "description": "Região: Port Gellhorn."},
@@ -29,8 +31,8 @@ const UNDERWATER = [
   {"name": "Sunken Yacht", "lat": -552.156, "lon": 331.219, "description": "Região: Leonida Keys."},
   {"name": "Trolley Car Reefs", "lat": -557.281, "lon": 240.938, "description": "Região: Leonida Keys."},
   {"name": "Underwater Hotel", "lat": -571.625, "lon": 281.375, "description": "Região: Leonida Keys."},
-  {"name": "Urca de Cinco Torres", "lat": -587.875, "lon": 294.281, "description": "Região: Leonida Keys."},
-  {"name": "Urca de Santa Sierra", "lat": -595.219, "lon": 316.469, "description": "Região: Leonida Keys."},
+  {"name": "Urca de Cinco Torres", "lat": -587.875, "lon": 294.281, "description": "Ao largo do sudeste de Key Lento, logo a leste da pequena ilha em forma de gancho na cadeia de ilhas."},
+  {"name": "Urca de Santa Sierra", "lat": -595.219, "lon": 316.469, "description": "Mais longe de Key Lento, a leste dos dois naufrágios perto da pequena cadeia de ilhas."},
   {"name": "Wrecked Galleon", "lat": -628.656, "lon": 238.406, "description": "Região: Leonida Keys."},
   {"name": "Wrecked Sailing Ship", "lat": -554.312, "lon": 343.469, "description": "Região: Leonida Keys."},
   {"name": "Wrecked Submarine", "lat": -596.656, "lon": 327.656, "description": "Região: Leonida Keys."},

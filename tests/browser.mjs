@@ -134,6 +134,9 @@ const FRAME_HEIGHT = 800;
 // fast-forwards through it, so a test that waits costs no real time.
 const TIME_BUDGET = 10000;
 
+// How long, in real time, Chrome is given to answer before it is taken to have hung.
+const CHROME_TIMEOUT = 30000;
+
 function findChrome() {
   for (const candidate of [process.env.CHROME, ...CHROME_CANDIDATES]) {
     if (!candidate) {
@@ -226,14 +229,30 @@ function dumpPage(chrome, profile, url) {
     flags.unshift("--no-sandbox");
   }
 
-  return new Promise((done, fail) => {
-    execFile(chrome, flags, { maxBuffer: 64 * 1024 * 1024, timeout: 60000 }, (error, stdout) => {
-      if (error) {
-        fail(error);
-      } else {
-        done(stdout);
-      }
+  const launch = () =>
+    new Promise((done, fail) => {
+      execFile(
+        chrome,
+        flags,
+        { maxBuffer: 64 * 1024 * 1024, timeout: CHROME_TIMEOUT },
+        (error, stdout) => {
+          if (error) {
+            fail(error);
+          } else {
+            done(stdout);
+          }
+        },
+      );
     });
+
+  // Now and then headless Chrome hangs and never answers, whatever the page; a visit takes a second
+  // or two otherwise. A Chrome killed for hanging is given one more go before the test fails.
+  return launch().catch((error) => {
+    if (!error.killed) {
+      throw error;
+    }
+
+    return launch();
   });
 }
 

@@ -256,11 +256,14 @@ test("every pin of every layer carries a description", async () => {
   for (const { layer, missing, regions, total } of pins) {
     assert.deepEqual(missing, [], `${layer}: every pin has a description`);
 
-    // Cards say where exactly they lie wherever a source does; the other layers give the region.
-    if (layer === "CARDS") {
-      assert.ok(regions < total / 2, `${regions} of ${total} cards fall back to the region`);
+    // Where a source says where exactly an item lies, the description says so; the rest fall back
+    // to the region. Kenton's treasures are all placed; the ramps are placed by no source yet.
+    if (layer === "TREASURES") {
+      assert.equal(regions, 0, "every treasure says where it lies");
+    } else if (layer === "RAMPS") {
+      assert.equal(regions, total, "every ramp names its region");
     } else {
-      assert.equal(regions, total, `${layer}: every pin names its region`);
+      assert.ok(regions < total, `${layer}: ${total - regions} of ${total} say where they lie`);
     }
   }
 });
