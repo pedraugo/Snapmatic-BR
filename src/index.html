@@ -145,24 +145,27 @@
     <!-- Shown on Compartilhar alone, across the top of the map: the link to the place under the
          pin, a button that copies it and one that sends it by WhatsApp. script.js keeps the link
          and the message up to date as the map moves. -->
-    <div class="share" hidden>
-      <input
-        class="share__link"
-        id="share-link"
-        type="text"
-        readonly
-        aria-label="Link desta localização"
-      />
-      <button type="button" class="share__copy" id="share-copy">Copiar</button>
-      <a
-        class="share__send"
-        id="share-send"
-        target="_blank"
-        rel="noopener"
-        aria-label="Enviar pelo WhatsApp"
-      >
-        <i class="ph ph-share-network" aria-hidden="true"></i>
-      </a>
+    <div class="share" role="region" aria-labelledby="share-title" hidden>
+      <p class="share__title" id="share-title">Compartilhe sua localização</p>
+      <div class="share__bar">
+        <input
+          class="share__link"
+          id="share-link"
+          type="text"
+          readonly
+          aria-label="Link desta localização"
+        />
+        <button type="button" class="share__copy" id="share-copy">Copiar</button>
+        <a
+          class="share__send"
+          id="share-send"
+          target="_blank"
+          rel="noopener"
+          aria-label="Enviar pelo WhatsApp"
+        >
+          <i class="ph ph-share-network" aria-hidden="true"></i>
+        </a>
+      </div>
     </div>
 
     <nav class="toolbar" aria-label="Controles do mapa">
@@ -461,7 +464,7 @@
         <span class="navbar__label">Mapa</span>
       </button>
       <button type="button" class="navbar__button" data-view="share">
-        <i class="ph ph-share-network" aria-hidden="true"></i>
+        <i class="ph ph-map-pin-line" aria-hidden="true"></i>
         <span class="navbar__label">Compartilhar</span>
       </button>
       <button type="button" class="navbar__button" data-view="news">

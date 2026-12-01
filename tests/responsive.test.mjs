@@ -203,7 +203,9 @@ for (const device of DEVICES) {
           left: bar.left,
           right: bar.right,
           width: bar.width,
-          height: bar.height,
+          height: box(".share__bar").height,
+          title: document.querySelector(".share__title").textContent,
+          titleAbove: box(".share__title").bottom <= box(".share__bar").top,
           copyRight: box("#share-copy").right,
           sendRight: box("#share-send").right,
         };
@@ -212,6 +214,8 @@ for (const device of DEVICES) {
       assert.ok(share.left >= 16 && share.right <= device.width - 16, "a 16px gutter each side");
       assert.ok(share.width <= 560);
       assert.equal(share.height, device.wide ? 52 : 44);
+      assert.equal(share.title, "Compartilhe sua localização");
+      assert.equal(share.titleAbove, true, "the title sits over the bar");
       assert.ok(share.copyRight <= share.right && share.sendRight <= share.right);
     });
 
