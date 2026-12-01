@@ -62,7 +62,7 @@ for (const device of DEVICES) {
 
     for (const page of ["map", "share", "trophies", "profile"]) {
       test(`${page}: nothing runs off the side, and the navbar sits at the bottom`, async () => {
-        const address = page === "map" ? "/" : `/?page=${page}`;
+        const address = page === "map" ? "/" : `/${page}`;
         const frame = await visit(address, readFrame);
 
         assert.equal(frame.innerWidth, device.width);
@@ -128,7 +128,7 @@ for (const device of DEVICES) {
 
     for (const page of ["trophies", "profile"]) {
       test(`${page}: flat on a phone, a framed panel of 840px at most past it`, async () => {
-        const panel = await visit(`/?page=${page}`, () => {
+        const panel = await visit(`/${page}`, () => {
           const element = document.querySelector(".page:not([hidden]) .page__panel");
           const box = element.getBoundingClientRect();
 
@@ -154,7 +154,7 @@ for (const device of DEVICES) {
     }
 
     test("trophies: the grades of the summary share one row", async () => {
-      const tops = await visit("/?page=trophies", () =>
+      const tops = await visit("/trophies", () =>
         [...document.querySelectorAll(".trophy-summary__grades > span")].map(
           (grade) => grade.getBoundingClientRect().top,
         ),
@@ -165,7 +165,7 @@ for (const device of DEVICES) {
     });
 
     test("share: the bar is within the screen, 560px wide at most, with both buttons in it", async () => {
-      const share = await visit("/?page=share", () => {
+      const share = await visit("/share", () => {
         const box = (selector) => document.querySelector(selector).getBoundingClientRect();
         const bar = box(".share");
 

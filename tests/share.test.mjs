@@ -1,5 +1,5 @@
 // Compartilhar: a pin stands in the middle of the map, and the address names the place under it
-// as ?page=share&lat=&lon=&zoom=, with &name= when the profile has a name. A bar across the top
+// as /share?lat=&lon=&zoom=, with &name= when the profile has a name. A bar across the top
 // holds that link, a button that copies it and one that sends it by WhatsApp.
 
 import assert from "node:assert/strict";
@@ -23,8 +23,19 @@ function readShare() {
   const box = pin.getBoundingClientRect();
   const send = document.querySelector("#share-send").href;
 
+  // An address read as its parameters, with the view its path names as "page": /share?lat=1 reads
+  // { page: "share", lat: "1" }, and the map's own address, with no view in its path, has no page.
+  // A ?page= left in the address shows up as stray.
+  const read = (address) => {
+    const url = new URL(address, location.href);
+    const view = url.pathname.slice(url.pathname.lastIndexOf("/") + 1).replace(/\.html$/, "");
+    const params = Object.fromEntries(url.searchParams);
+
+    return params.page ? { stray: params.page } : { ...(view ? { page: view } : {}), ...params };
+  };
+
   return {
-    address: Object.fromEntries(new URLSearchParams(location.search)),
+    address: read(location.href),
     center: { lat, lon: lng },
     zoom: map.getZoom(),
     current: document.querySelector('.navbar__button[aria-current="page"]').dataset.view,
@@ -37,9 +48,7 @@ function readShare() {
     barShown: !document.querySelector(".share").hidden,
     // The bar's link, as an address and as its parameters.
     link: document.querySelector("#share-link").value,
-    linkParams: Object.fromEntries(
-      new URLSearchParams(document.querySelector("#share-link").value.split("?")[1] || ""),
-    ),
+    linkParams: read(document.querySelector("#share-link").value),
     here: location.origin + location.pathname,
     // Where the send button leads, and the message it carries.
     sendTo: send.split("?")[0],
@@ -90,7 +99,7 @@ test("the pin stands in the middle of the map on Compartilhar, and nowhere else"
   assert.ok(Math.abs(onShare.pinDown) <= 1, "the pin's tip is in the middle, top to bottom");
   assert.match(onShare.pinFilter, /rgb\(255, 255, 255\)/, "the pin has a white border");
 
-  const onTrophies = await site.visit("/?page=share", pressAndRead("trophies"));
+  const onTrophies = await site.visit("/share", pressAndRead("trophies"));
 
   assert.equal(onTrophies.pinShown, false);
 });
@@ -103,7 +112,7 @@ test("on Compartilhar the address names the middle of the map and its zoom", asy
 });
 
 test("a link to Compartilhar that names no place is completed with the one on screen", async () => {
-  const share = await site.visit("/?page=share", readShare);
+  const share = await site.visit("/share", readShare);
 
   assert.deepEqual(Object.keys(share.address), ["page", "lat", "lon", "zoom"]);
   assertNames(share.address, share, "the address");
@@ -149,7 +158,7 @@ test("the profile's name goes in the address, and only when there is one", async
 
 test("a link that names a place opens the map there, and is left as it came", async () => {
   const link = { page: "share", lat: "-300", lon: "200", zoom: "4", name: "Jason" };
-  const share = await site.visit("/?page=share&lat=-300&lon=200&zoom=4&name=Jason", readShare);
+  const share = await site.visit("/share?lat=-300&lon=200&zoom=4&name=Jason", readShare);
 
   assert.equal(share.current, "share");
   assert.equal(share.pinShown, true);
@@ -160,14 +169,14 @@ test("a link that names a place opens the map there, and is left as it came", as
 });
 
 test("a link that names a place off the map opens as if it named none", async () => {
-  const share = await site.visit("/?page=share&lat=99999&lon=99999&zoom=4", readShare);
+  const share = await site.visit("/share?lat=99999&lon=99999&zoom=4", readShare);
 
   assert.equal(share.current, "share");
   assertNames(share.address, share, "the address");
 });
 
 test("leaving Compartilhar takes the place out of the address", async () => {
-  const link = "/?page=share&lat=-300&lon=200&zoom=4&name=Jason";
+  const link = "/share?lat=-300&lon=200&zoom=4&name=Jason";
 
   assert.deepEqual((await site.visit(link, pressAndRead("trophies"))).address, {
     page: "trophies",
@@ -209,12 +218,15 @@ test("back on Compartilhar returns the map to the place that entry names", async
 
 test("the share bar is on Compartilhar alone, and its link is the address", async () => {
   assert.equal((await site.visit("/", readShare)).barShown, false);
-  assert.equal((await site.visit("/?page=trophies", readShare)).barShown, false);
+  assert.equal((await site.visit("/trophies", readShare)).barShown, false);
 
   const share = await site.visit("/", pressAndRead("share"));
 
   assert.equal(share.barShown, true);
-  assert.equal(share.link, `${share.here}?${new URLSearchParams(share.address)}`);
+  const { page, ...params } = share.address;
+
+  assert.equal(page, "share");
+  assert.equal(share.link, `${share.here}?${new URLSearchParams(params)}`);
 });
 
 test("the bar's link leaves behind what else the address carries", async () => {
@@ -266,7 +278,7 @@ test("a link opened from someone else is handed on in the visitor's own name", a
 
   t.after(() => session.close());
 
-  const link = "/?page=share&lat=-300&lon=200&zoom=4&name=Jason";
+  const link = "/share?lat=-300&lon=200&zoom=4&name=Jason";
 
   // No name on this profile: the place is handed on as it was written, and Jason's name is not.
   const unnamed = await session.visit(link, readShare);
@@ -289,7 +301,7 @@ test("a link opened from someone else is handed on in the visitor's own name", a
 });
 
 test("Copiar puts the link on the clipboard and says so for a moment", async () => {
-  const copy = await site.visit("/?page=share&lat=-300&lon=200&zoom=4", async ({ wait }) => {
+  const copy = await site.visit("/share?lat=-300&lon=200&zoom=4", async ({ wait }) => {
     const button = document.querySelector("#share-copy");
     let copied = null;
 
@@ -324,7 +336,7 @@ test("Copiar puts the link on the clipboard and says so for a moment", async () 
 });
 
 test("where there is no clipboard, Copiar selects the link to be copied by hand", async () => {
-  const copy = await site.visit("/?page=share&lat=-300&lon=200&zoom=4", async ({ wait }) => {
+  const copy = await site.visit("/share?lat=-300&lon=200&zoom=4", async ({ wait }) => {
     const button = document.querySelector("#share-copy");
     const link = document.querySelector("#share-link");
 
@@ -342,4 +354,18 @@ test("where there is no clipboard, Copiar selects the link to be copied by hand"
 
   assert.equal(copy.label, "Copiar");
   assert.equal(copy.selected, copy.link);
+});
+
+test("an older link with ?page=share opens Compartilhar there and moves to /share, as it came", async () => {
+  const share = await site.visit("/?page=share&lat=-300&lon=200&zoom=4&name=Jason", readShare);
+
+  assert.equal(share.current, "share");
+  assert.equal(share.zoom, 4);
+  assert.deepEqual(share.address, {
+    page: "share",
+    lat: "-300",
+    lon: "200",
+    zoom: "4",
+    name: "Jason",
+  });
 });

@@ -7,7 +7,7 @@
 // inside the page once it has loaded, and gets back what the function returns:
 //
 //   const site = await startSite();
-//   const title = await site.visit("/?page=profile", () => document.title);
+//   const title = await site.visit("/profile", () => document.title);
 //   await site.close();
 //
 // The function is sent to the page as text, so it sees the page and nothing of the test file
@@ -276,10 +276,10 @@ export async function startSite() {
       response.end(body);
     };
 
-    const frame = path.match(/^\/__frame\/(\d+)\/(\d+)\//);
+    const frame = path.match(/^\/__frame\/(\d+)\/(\d+)\/(.*)$/);
 
     if (frame) {
-      send(200, TYPES[".html"], framePage(`/__run/${frame[1]}/${url.search}`, frame[2]));
+      send(200, TYPES[".html"], framePage(`/__run/${frame[1]}/${frame[3]}${url.search}`, frame[2]));
       return;
     }
 
@@ -316,7 +316,10 @@ export async function startSite() {
       return;
     }
 
-    if (path === "/") {
+    // The views' own pages. Published, scripts/pages.mjs writes each as a copy of index.html with its
+    // own link preview, and GitHub Pages serves share.html at /share. The app is the same in all of
+    // them, so here index.html stands in for each.
+    if (path === "/" || /^\/(share|trophies|profile)(\.html)?$/.test(path)) {
       path = "/index.html";
     }
 
@@ -344,7 +347,13 @@ export async function startSite() {
 
       send(200, TYPES[extname(file)] || "application/octet-stream", body);
     } catch {
-      send(404, TYPES[".txt"], "Not found");
+      // As GitHub Pages does: an address with no file of its own gets src/404.html, if it names no
+      // file type. A missing script or picture gets a plain 404.
+      if (!extname(path)) {
+        send(404, TYPES[".html"], await readFile(join(ROOT, "src", "404.html")));
+      } else {
+        send(404, TYPES[".txt"], "Not found");
+      }
     }
   });
 
@@ -362,7 +371,7 @@ export async function startSite() {
     profiles.add(profile);
 
     return {
-      // address is the page's own, as "/" or "/?page=trophies". run is the function for the page.
+      // address is the page's own, as "/" or "/trophies?ref=x". run is the function for the page.
       async visit(address, run, { width } = {}) {
         const id = String(scripts.size + 1);
 

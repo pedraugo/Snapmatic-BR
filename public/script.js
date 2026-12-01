@@ -699,33 +699,67 @@ const pages = {
 
 let currentView = "map";
 
-// Every view but the map is named in the address, as ?page=share, ?page=trophies or ?page=profile:
-// a view can then be linked to, reloaded, and reached with the browser's back and forward buttons.
+// Every view but the map has an address of its own, /share, /trophies or /profile: a view can then
+// be linked to, reloaded, and reached with the browser's back and forward buttons. Each is a page
+// of its own on the server, share.html and the like, written by scripts/pages.mjs with its own link
+// preview; all of them run this same script. Older links name the view as ?page=share and the like,
+// and are moved over to the view's address as they open.
 const PAGE_PARAM = "page";
+const isView = (view) => [...tabs].some((tab) => tab.dataset.view === view && view !== "map");
 
-// The view the address asks for. Anything the navbar has no button for is the map.
+// The folder the site lives in, from the address the page opened at: "/" on snapmatic.com.br.
+const SITE_PATH = location.pathname.replace(/[^/]*$/, "");
+
+// The view the address asks for: its last segment, with or without .html, or an older ?page=.
+// Anything the navbar has no button for is the map.
 function viewFromAddress() {
-  const view = new URLSearchParams(location.search).get(PAGE_PARAM);
-  const known = [...tabs].some((tab) => tab.dataset.view === view);
+  const segment = location.pathname.slice(SITE_PATH.length).replace(/\.html$/, "");
+  const older = new URLSearchParams(location.search).get(PAGE_PARAM);
 
-  return known ? view : "map";
+  return isView(segment) ? segment : isView(older) ? older : "map";
+}
+
+// A page opened straight from the disk, at file://, cannot change its path: the browser refuses.
+// There the view goes in ?page= instead, as it used to.
+const VIEWS_IN_PATH = location.protocol !== "file:";
+
+// The address of a view, everything else in the address kept as it is.
+function pathOf(view, url = new URL(location.href)) {
+  if (!VIEWS_IN_PATH) {
+    if (view === "map") {
+      url.searchParams.delete(PAGE_PARAM);
+    } else {
+      url.searchParams.set(PAGE_PARAM, view);
+    }
+
+    return url;
+  }
+
+  url.pathname = SITE_PATH + (view === "map" ? "" : view);
+  url.searchParams.delete(PAGE_PARAM);
+
+  return url;
+}
+
+// Writes the address, as a new entry in the history or in place of the current one. Should the
+// browser refuse, the view still changes: only the address stays behind.
+function setAddress(url, { replace = false } = {}) {
+  try {
+    history[replace ? "replaceState" : "pushState"](null, "", url);
+  } catch {
+    // The address could not be written.
+  }
 }
 
 // On Compartilhar the address also names the place under the pin, so the link can be handed on:
-//   ?page=share&lat=-252.653&lon=84.909&zoom=5&name=Lucia
+//   /share?lat=-252.653&lon=84.909&zoom=5&name=Lucia
 // lat and lon are the middle of the map, to the three decimals the pins are written in, and zoom is
 // the map's. name is the one typed in on the profile, and is left out while there is none.
 const SHARE_PARAMS = ["lat", "lon", "zoom", "name"];
 
-// The current address with its ?page= set to the view, or dropped for the map.
+// The address of a view, with the place under the pin on Compartilhar and none anywhere else.
 function addressOf(view) {
-  const url = new URL(location.href);
-
-  if (view === "map") {
-    url.searchParams.delete(PAGE_PARAM);
-  } else {
-    url.searchParams.set(PAGE_PARAM, view);
-  }
+  const url = pathOf(view);
 
   for (const param of SHARE_PARAMS) {
     url.searchParams.delete(param);
@@ -776,7 +810,7 @@ function updateShareBar() {
   const address = addressOf("share");
   const clean = new URL(address.pathname, address.origin);
 
-  for (const param of [PAGE_PARAM, ...SHARE_PARAMS]) {
+  for (const param of SHARE_PARAMS) {
     if (address.searchParams.has(param)) {
       clean.searchParams.set(param, address.searchParams.get(param));
     }
@@ -874,7 +908,7 @@ for (const tab of tabs) {
 
     // A new history entry only when the view changes, so back never lands on the view it left.
     if (view !== currentView) {
-      history.pushState(null, "", addressOf(view));
+      setAddress(addressOf(view));
     }
 
     showView(view);
@@ -882,7 +916,7 @@ for (const tab of tabs) {
     // The entry was written before the map came on screen: now that it has measured itself, the
     // address is written again, to name the place exactly as the share bar does.
     if (view === "share") {
-      history.replaceState(null, "", addressOf("share"));
+      setAddress(addressOf("share"), { replace: true });
     }
   });
 }
@@ -892,7 +926,7 @@ for (const tab of tabs) {
 // through.
 map.on("moveend", () => {
   if (currentView === "share") {
-    history.replaceState(null, "", addressOf("share"));
+    setAddress(addressOf("share"), { replace: true });
     updateShareBar();
   }
 });
@@ -910,13 +944,18 @@ window.addEventListener("popstate", () => {
   }
 });
 
-// A link with ?page= opens on that view.
+// A link to a view opens on that view.
 if (viewFromAddress() !== "map") {
   showView(viewFromAddress());
+}
+
+// An older link, ?page=, is moved over to the view's address, with the rest of it as it came.
+if (VIEWS_IN_PATH && new URLSearchParams(location.search).has(PAGE_PARAM)) {
+  setAddress(pathOf(currentView), { replace: true });
 }
 
 // Compartilhar opened by a link that names no place: the address is completed with the place on
 // screen. One that does name a place is left as it came, whoever's name it carries.
 if (currentView === "share" && !sharedView()) {
-  history.replaceState(null, "", addressOf("share"));
+  setAddress(addressOf("share"), { replace: true });
 }

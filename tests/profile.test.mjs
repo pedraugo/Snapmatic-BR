@@ -35,7 +35,7 @@ function readGauge() {
 }
 
 test("the gauge starts empty and stands for every layer and the trophies together", async () => {
-  const gauge = await site.visit("/?page=profile", readGauge);
+  const gauge = await site.visit("/profile", readGauge);
 
   assert.equal(gauge.now, 0);
   assert.equal(gauge.percent, "0%");
@@ -57,7 +57,7 @@ test("the gauge fills with what has been earned", async (t) => {
     localStorage.setItem("snapmatic:trophies", JSON.stringify(names));
   });
 
-  const gauge = await session.visit("/?page=profile", readGauge);
+  const gauge = await session.visit("/profile", readGauge);
   const share = (20 / gauge.max) * 100;
 
   assert.equal(gauge.now, 20);
@@ -70,7 +70,7 @@ test("the gauge fills with what has been earned", async (t) => {
 });
 
 test("the footer says who made the site, with a link to their GitHub", async () => {
-  const footer = await site.visit("/?page=profile", () => {
+  const footer = await site.visit("/profile", () => {
     const element = document.querySelector("#profile .page__footer");
     const link = element.querySelector("a");
 
@@ -106,13 +106,13 @@ test("the name typed in is remembered", async (t) => {
     return { opened, stored: localStorage.getItem("snapmatic:name") };
   };
 
-  assert.deepEqual(await session.visit("/?page=profile", typeName), {
+  assert.deepEqual(await session.visit("/profile", typeName), {
     opened: "",
     stored: "Lucia Caminos",
   });
 
   const opened = await session.visit(
-    "/?page=profile",
+    "/profile",
     () => document.querySelector("#profile-name").value,
   );
 

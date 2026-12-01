@@ -39,7 +39,7 @@ test("a finger can pan the page and nothing more, so it cannot pinch or double t
 });
 
 test("the page does not scroll as a whole, and has no elastic pull past its edges", async () => {
-  const page = await site.visit("/?page=trophies", () => {
+  const page = await site.visit("/trophies", () => {
     const read = (element) => {
       const style = getComputedStyle(element);
 

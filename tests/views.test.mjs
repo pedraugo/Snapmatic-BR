@@ -1,5 +1,5 @@
 // Views: the navbar swaps what is on screen, and every view but the map is named in the address
-// as ?page=share, ?page=trophies or ?page=profile.
+// at an address of its own, /share, /trophies or /profile. Older links name it as ?page=share.
 
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
@@ -42,8 +42,22 @@ test("opens on the map when the address names a view that does not exist", async
   assert.equal(view.toolbarShown, true);
 });
 
-test("opens on the view the address names", async () => {
-  assert.deepEqual(await site.visit("/?page=share", readView), {
+test("opens on the view the address names, and an older ?page= link moves to it", async () => {
+  for (const [older, path] of [
+    ["/?page=share", "share"],
+    ["/?page=trophies", "trophies"],
+    ["/?page=profile", "profile"],
+  ]) {
+    // Compartilhar then names the place on screen in the address, as it always does.
+    const moved = await site.visit(older, () => ({
+      path: location.pathname.split("/").pop(),
+      stray: new URLSearchParams(location.search).has("page"),
+    }));
+
+    assert.deepEqual(moved, { path, stray: false }, `${older} moves to /${path}`);
+  }
+
+  assert.deepEqual(await site.visit("/share", readView), {
     current: "share",
     mapShown: true,
     toolbarShown: false,
@@ -51,7 +65,7 @@ test("opens on the view the address names", async () => {
     profileShown: false,
   });
 
-  assert.deepEqual(await site.visit("/?page=trophies", readView), {
+  assert.deepEqual(await site.visit("/trophies", readView), {
     current: "trophies",
     mapShown: false,
     toolbarShown: false,
@@ -59,7 +73,7 @@ test("opens on the view the address names", async () => {
     profileShown: false,
   });
 
-  assert.deepEqual(await site.visit("/?page=profile", readView), {
+  assert.deepEqual(await site.visit("/profile", readView), {
     current: "profile",
     mapShown: false,
     toolbarShown: false,
@@ -79,7 +93,8 @@ test("the navbar writes the view in the address and leaves the rest of it alone"
 
       visited.push({
         view,
-        page: address.get("page"),
+        page: location.pathname.split("/").pop() || null,
+        stray: address.has("page"),
         ref: address.get("ref"),
         current: document.querySelector('.navbar__button[aria-current="page"]').dataset.view,
       });
@@ -89,10 +104,10 @@ test("the navbar writes the view in the address and leaves the rest of it alone"
   });
 
   assert.deepEqual(steps, [
-    { view: "trophies", page: "trophies", ref: "x", current: "trophies" },
-    { view: "profile", page: "profile", ref: "x", current: "profile" },
-    { view: "share", page: "share", ref: "x", current: "share" },
-    { view: "map", page: null, ref: "x", current: "map" }, // the map has no ?page=
+    { view: "trophies", page: "trophies", stray: false, ref: "x", current: "trophies" },
+    { view: "profile", page: "profile", stray: false, ref: "x", current: "profile" },
+    { view: "share", page: "share", stray: false, ref: "x", current: "share" },
+    { view: "map", page: null, stray: false, ref: "x", current: "map" }, // the map is at the root
   ]);
 });
 
@@ -116,7 +131,7 @@ test("back and forward move between the views visited", async () => {
   const steps = await site.visit("/", async ({ wait }) => {
     const current = () =>
       document.querySelector('.navbar__button[aria-current="page"]').dataset.view;
-    const page = () => new URLSearchParams(location.search).get("page");
+    const page = () => location.pathname.split("/").pop() || null;
     const visited = [];
 
     for (const view of ["trophies", "profile"]) {
@@ -138,4 +153,33 @@ test("back and forward move between the views visited", async () => {
     { move: "back", page: null, current: "map" },
     { move: "forward", page: "trophies", current: "trophies" },
   ]);
+});
+
+test("the view still changes when the browser refuses to write the address", async () => {
+  const view = await site.visit("/", () => {
+    // As a page opened straight from the disk, at file://, refuses a new path.
+    history.pushState = () => {
+      throw new DOMException("refused", "SecurityError");
+    };
+    history.replaceState = history.pushState;
+
+    document.querySelector('.navbar__button[data-view="share"]').click();
+
+    return {
+      current: document.querySelector('.navbar__button[aria-current="page"]').dataset.view,
+      barShown: !document.querySelector(".share").hidden,
+    };
+  });
+
+  assert.deepEqual(view, { current: "share", barShown: true });
+});
+
+test("an address with a slash at the end, /share/, is sent on to the view, as GitHub Pages would", async () => {
+  const view = await site.visit("/share/?lat=-300&lon=200&zoom=4", async ({ wait }) => ({
+    path: location.pathname.split("/").pop(),
+    search: location.search,
+    current: document.querySelector('.navbar__button[aria-current="page"]').dataset.view,
+  }));
+
+  assert.deepEqual(view, { path: "share", search: "?lat=-300&lon=200&zoom=4", current: "share" });
 });

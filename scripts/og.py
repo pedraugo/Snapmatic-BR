@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws public/og.jpg, the 1200 x 630 share card behind the Open Graph and Twitter Card tags.
+"""Draws the 1200 x 630 share cards behind the Open Graph and Twitter Card tags, one per page.
 
 The card is a page of plain HTML and CSS written here: the map tiles around VIEW, the pins of
 every layer over them, and the logo and texts over a shade in the theme's background colour.
@@ -7,9 +7,12 @@ Headless Chrome photographs it, so the colours are written exactly as in public/
 
 A share card cannot follow the visitor's theme, so one is chosen when it is drawn:
 
-  python3 scripts/og.py                  # dark theme, into public/og.jpg
+  python3 scripts/og.py                  # the map's card, dark theme, into public/og.jpg
+  python3 scripts/og.py --page trophies  # Troféus beside the logo, into public/og-trophies.jpg
   python3 scripts/og.py --theme light
   python3 scripts/og.py --output card.jpg
+
+The pages, their sentences and their files are in scripts/pages.json.
 
 Needs only the standard library, plus Google Chrome or Chromium (set CHROME to its path if it
 is not found) and a connection, for the icon font the site itself loads.
@@ -56,8 +59,10 @@ THEMES = {
     },
 }
 
-# The same sentence as the description tags of src/index.html, without the full stop.
-DESCRIPTION = "Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI"
+# The pages of the site, each with its own card: the sentence of its description tags, the name
+# shown beside the logo (none on the map's), and the file the card goes to in public/. The same
+# file feeds scripts/pages.mjs, which writes those tags.
+PAGES = json.loads((ROOT / "scripts" / "pages.json").read_text(encoding="utf-8"))
 
 # Each pin layer: its file in src/assets/, its Phosphor icon and its name in the legend.
 LAYERS = {
@@ -202,6 +207,17 @@ PAGE = Template(
         white-space: nowrap;
       }
 
+      .page {
+        top: 128px;
+        left: 268px;
+        margin: 0;
+        font-size: 44px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
       .title {
         top: 264px;
         margin-left: -2px; /* the S has side bearing: this lines its edge up with the logo */
@@ -240,6 +256,75 @@ PAGE = Template(
         gap: 9px;
       }
 
+      .legend .grade {
+        font-size: 26px;
+      }
+
+      /* The share card's pin, as Compartilhar draws it over the map: the sunset gradient with a white
+         border, its tip on the point shared. */
+      .share-pin {
+        background: linear-gradient(180deg, var(--accent-stops));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff)
+          drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+      }
+
+      body > .share-pin {
+        left: 900px;
+        top: 315px;
+        font-size: 120px;
+        line-height: 1;
+        transform: translate(-50%, -94%);
+      }
+
+      /* The profile card's gauge, as the profile page draws it: half a ring filled in the sunset
+         gradient as far as the percentage, straight over the map. */
+      .gauge {
+        left: 900px;
+        top: 315px;
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+        transform: translate(-50%, -50%);
+      }
+
+      .gauge svg {
+        grid-area: 1 / 1;
+        width: 320px;
+        fill: none;
+        stroke-width: 22;
+        filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
+      }
+
+      .gauge__percent,
+      .gauge__label {
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+      }
+
+      .gauge__percent {
+        grid-area: 1 / 1;
+        align-self: end;
+        font-size: 64px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .gauge__label {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .legend .share-pin {
+        font-size: 28px;
+        filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff)
+          drop-shadow(0 -1.5px 0 #fff);
+      }
+
       .url {
         top: 565px;
         color: var(--ui-text-dim);
@@ -256,8 +341,10 @@ PAGE = Template(
       $pins
     </div>
     <div class="shade"></div>
+    $marker
     <div class="strip"></div>
     <img class="logo" src="$logo" alt="" />
+    $page
     <p class="title">SNAPMATIC</p>
     <p class="description">$description</p>
     <ul class="legend">
@@ -343,6 +430,68 @@ def legend_html():
     return "\n      ".join(f"<li>{pin_html(layer)}{label}</li>" for layer, (_, label) in LAYERS.items())
 
 
+# The share card's pin, and its legend.
+SHARE_PIN = '<i class="ph-fill ph-map-pin share-pin"></i>'
+SHARE_LEGEND = f"<li>{SHARE_PIN}Localização compartilhada</li>"
+
+# The profile card's gauge, filled to an example share of the whole game. Its arc is 100 units
+# long, so the length filled is the percentage itself, as on the profile page.
+GAUGE_PERCENT = 66
+GAUGE = f"""<div class="gauge">
+      <svg viewBox="0 0 200 100">
+        <defs>
+          <linearGradient id="gauge-gradient" gradientUnits="userSpaceOnUse" x1="0" x2="200">
+            <stop offset="0" stop-color="oklch(49.1% 0.27 292.581)" />
+            <stop offset="0.333" stop-color="oklch(66.7% 0.295 322.15)" />
+            <stop offset="0.667" stop-color="oklch(71.8% 0.202 349.761)" />
+            <stop offset="1" stop-color="oklch(82.8% 0.189 84.429)" />
+          </linearGradient>
+        </defs>
+        <path d="M 11 100 A 89 89 0 0 1 189 100" style="stroke: rgba(255, 255, 255, 0.28)" />
+        <path d="M 11 100 A 89 89 0 0 1 189 100" pathLength="100" stroke="url(#gauge-gradient)"
+          stroke-dasharray="{GAUGE_PERCENT} 100" />
+      </svg>
+      <span class="gauge__percent">{GAUGE_PERCENT}%</span>
+      <span class="gauge__label">Progresso total</span>
+    </div>"""
+
+# The map as the site's dark theme draws it, for the profile card: the tone curve of the
+# #map-dark filter in src/index.html, then more saturation, over the ocean colour that filter makes
+# of #2f90b0. Keep it in step with --map-filter and --map-ocean in public/style.css.
+DARK_MAP = """<svg width="0" height="0" style="position: absolute">
+      <filter id="map-dark" color-interpolation-filters="sRGB">
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0 .02 .06 .11 .16 .21 .27 .42 .66 .78" />
+          <feFuncG type="table" tableValues="0 .02 .06 .11 .16 .21 .27 .42 .66 .78" />
+          <feFuncB type="table" tableValues="0 .02 .06 .11 .16 .21 .27 .42 .66 .78" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
+    <style>
+      body { background: #003b5c; }
+      .map { filter: url(#map-dark) saturate(1.5); }
+    </style>"""
+
+# The trophy grades from the rarest down, with their names and colours as in public/style.css.
+GRADES = {
+    "platinum": ("Platina", "#7c9cc0"),
+    "gold": ("Ouro", "#d4a017"),
+    "silver": ("Prata", "#939ba6"),
+    "bronze": ("Bronze", "#b56b3a"),
+}
+
+
+def grades_html():
+    """The legend of the trophies' card: a trophy in each grade's colour, with how many there are."""
+    trophies = (ROOT / "src" / "assets" / "trophies.js").read_text(encoding="utf-8")
+    counts = {grade: len(re.findall(rf'"grade": "{grade}"', trophies)) for grade in GRADES}
+
+    return "\n      ".join(
+        f'<li><i class="ph-fill ph-trophy grade" style="color: {colour}"></i>{counts[grade]} {label}</li>'
+        for grade, (label, colour) in GRADES.items()
+    )
+
+
 def find_chrome():
     for candidate in [os.environ.get("CHROME"), *CHROME_CANDIDATES]:
         path = shutil.which(candidate) if candidate else None
@@ -354,10 +503,14 @@ def find_chrome():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Draws the share card, public/og.jpg.")
+    parser = argparse.ArgumentParser(description="Draws a page's share card, public/og.jpg and the like.")
+    parser.add_argument("--page", choices=list(PAGES), default="map")
     parser.add_argument("--theme", choices=sorted(THEMES), default="dark")
-    parser.add_argument("--output", type=Path, default=ROOT / "public" / "og.jpg")
+    parser.add_argument("--output", type=Path, help="defaults to the page's image in public/")
     args = parser.parse_args()
+    page_info = PAGES[args.page]
+    args.output = args.output or ROOT / "public" / page_info["image"]
+    label = "" if args.page == "map" else f'<p class="page">{html.escape(page_info["label"])}</p>'
 
     # Chrome picks the image format from the extension, and a share card should stay light.
     if args.output.suffix.lower() not in (".jpg", ".jpeg"):
@@ -371,10 +524,15 @@ def main():
         pin=PIN_SIZE,
         icons=ICONS,
         logo=(ROOT / "public" / "logo.png").as_uri(),
-        description=html.escape(DESCRIPTION),
+        # "GTA VI" is kept on one line.
+        description=html.escape(page_info["description"].rstrip(".")).replace("GTA VI", "GTA&nbsp;VI"),
+        page=label,
         tiles=tiles_html(),
-        pins=pins_html(),
-        legend=legend_html(),
+        # Only the map's card shows the items' pins and their legend. The trophies' shows the grades;
+        # the share card, the one pin of a shared point; the profile's, a gauge of the whole game.
+        pins=pins_html() if args.page == "map" else "",
+        legend={"map": legend_html(), "trophies": grades_html(), "share": SHARE_LEGEND}.get(args.page, ""),
+        marker={"share": SHARE_PIN, "profile": DARK_MAP + GAUGE}.get(args.page, ""),
     )
 
     with tempfile.TemporaryDirectory() as directory:

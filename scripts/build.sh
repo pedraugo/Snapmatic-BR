@@ -8,6 +8,7 @@
 #   src/assets/*.js            ->  dist/assets/
 #   src/tiles/                 ->  dist/tiles/   (symlink, the deploy follows it)
 #   public/                    ->  dist/public/  (without the .psd source)
+#   index.html, once per view  ->  dist/share.html, trophies.html, profile.html (scripts/pages.mjs)
 #
 # Nothing else in the repository is published: tests/ and scripts/ stay out of dist/.
 #
@@ -69,8 +70,12 @@ if grep -nE '(src|href)="(public|assets)/[^"]+\.(css|js)"' "$DIST/index.html"; t
   exit 1
 fi
 
+# A page of its own for each view but the map, with its own link preview: share.html, trophies.html
+# and profile.html, which GitHub Pages serves at /share, /trophies and /profile.
+node "$ROOT/scripts/pages.mjs" "$DIST"
+
 # Any other "../" would point outside the published site.
-if grep -n '\.\./' "$DIST/index.html" "$DIST/manifest.json" "$DIST/public/script.js" "$DIST/public/style.css"; then
+if grep -n '\.\./' "$DIST"/*.html "$DIST/manifest.json" "$DIST/public/script.js" "$DIST/public/style.css"; then
   echo "build: the paths above leave the site root" >&2
   exit 1
 fi

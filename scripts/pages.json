@@ -1,0 +1,34 @@
+{
+  "map": {
+    "file": "index.html",
+    "path": "",
+    "label": "Mapa",
+    "title": "Snapmatic.com.br",
+    "description": "Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI.",
+    "image": "og.jpg"
+  },
+  "share": {
+    "file": "share.html",
+    "path": "share",
+    "label": "Compartilhar",
+    "title": "Compartilhar · Snapmatic.com.br",
+    "description": "Veja no mapa de Leonida o ponto que compartilharam com você em GTA VI.",
+    "image": "og-share.jpg"
+  },
+  "trophies": {
+    "file": "trophies.html",
+    "path": "trophies",
+    "label": "Troféus",
+    "title": "Troféus · Snapmatic.com.br",
+    "description": "Acompanhe os 55 troféus de GTA VI e marque os que você já ganhou.",
+    "image": "og-trophies.jpg"
+  },
+  "profile": {
+    "file": "profile.html",
+    "path": "profile",
+    "label": "Perfil",
+    "title": "Perfil · Snapmatic.com.br",
+    "description": "Seu progresso em GTA VI: os colecionáveis que encontrou no mapa e os troféus que ganhou.",
+    "image": "og-profile.jpg"
+  }
+}

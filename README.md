@@ -24,12 +24,14 @@ public/
   style.css      Estilos da página
   logo.png       Logo do projeto, também o ícone de 512 px do manifest
   favicon.png    Ícone da página
-  og.jpg         Imagem de compartilhamento (Open Graph e Twitter Card), 1200 × 630
+  og*.jpg        Imagens de compartilhamento (Open Graph e Twitter Card), 1200 × 630, uma por página
   icon-*.png     Ícones do app instalado (192 px e 512 px maskable)
   apple-touch-icon.png  Ícone da tela inicial do iOS
 scripts/
   build.sh       Monta em dist/ o site publicado
-  og.py          Desenha public/og.jpg com as cores do tema (precisa do Chrome)
+  pages.json     Título, descrição e imagem de compartilhamento de cada página
+  pages.mjs      Escreve share.html, trophies.html e profile.html em dist/, cada uma com seu preview
+  og.py          Desenha a imagem de compartilhamento de cada página (precisa do Chrome)
   tiles.py       Converte os tiles PNG de src/tiles/ em JPG (precisa do sips, do macOS)
 tests/
   browser.mjs    Abre o site no Chrome headless para os testes (precisa do Chrome)

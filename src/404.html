@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Snapmatic.com.br</title>
+    <!-- GitHub Pages answers any address it has no file for with this page. The views live at /share,
+         /trophies and /profile, which it serves from share.html and the like; the same address with a
+         slash at the end, /share/, finds no file and lands here. This sends it on to the view, the
+         rest of the address kept, and anything else to the map. -->
+    <script>
+      const view = location.pathname.match(/^(.*\/)(share|trophies|profile)(?:\.html)?\/+$/);
+
+      location.replace(
+        view ? view[1] + view[2] + location.search + location.hash : "/" + location.search,
+      );
+    </script>
+  </head>
+  <body>
+    <p><a href="/">Snapmatic.com.br</a></p>
+  </body>
+</html>

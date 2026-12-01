@@ -14,7 +14,7 @@ before(async () => {
 after(() => site.close());
 
 test("a row reads check, trophy, name and grade from left to right", async () => {
-  const row = await site.visit("/?page=trophies", () => {
+  const row = await site.visit("/trophies", () => {
     const button = document.querySelector(".trophy__button");
     const frame = button.getBoundingClientRect();
 
@@ -73,7 +73,7 @@ test("a click marks a trophy as earned, and it is still marked on the next visit
     };
   };
 
-  const fresh = await session.visit("/?page=trophies", readFirst);
+  const fresh = await session.visit("/trophies", readFirst);
 
   assert.equal(fresh.pressed, "false");
   assert.equal(fresh.counted, "0");
@@ -81,7 +81,7 @@ test("a click marks a trophy as earned, and it is still marked on the next visit
   assert.equal(fresh.barMax, String(fresh.total));
 
   const clicked = await session.visit(
-    "/?page=trophies",
+    "/trophies",
     `() => {
       document.querySelector(".trophy__button:not(:disabled)").click();
 
@@ -94,14 +94,14 @@ test("a click marks a trophy as earned, and it is still marked on the next visit
   assert.equal(clicked.barNow, "1");
   assert.deepEqual(clicked.stored, [clicked.name]);
 
-  const later = await session.visit("/?page=trophies", readFirst);
+  const later = await session.visit("/trophies", readFirst);
 
   assert.equal(later.pressed, "true");
   assert.equal(later.counted, "1");
 });
 
 test("the summary gives each grade its share, behind a trophy in its colour", async () => {
-  const grades = await site.visit("/?page=trophies", () =>
+  const grades = await site.visit("/trophies", () =>
     [...document.querySelectorAll(".trophy-summary__grades > span")].map((grade) => ({
       text: grade.textContent,
       icons: grade.querySelectorAll("i.ph-trophy").length,
@@ -135,7 +135,7 @@ test("the grades of the summary share one row on a phone, even with every trophy
 
   for (const width of [390, 360]) {
     const tops = await session.visit(
-      "/?page=trophies",
+      "/trophies",
       () =>
         [...document.querySelectorAll(".trophy-summary__grades > span")].map(
           (grade) => grade.getBoundingClientRect().top,
@@ -171,26 +171,26 @@ test("hidden trophies are masked until shown, and the choice is remembered", asy
     return (${readReveal})();
   }`;
 
-  assert.deepEqual(await session.visit("/?page=trophies", readReveal), {
+  assert.deepEqual(await session.visit("/trophies", readReveal), {
     button: "Mostrar ocultos",
     named: false,
     stored: null,
   });
 
-  assert.deepEqual(await session.visit("/?page=trophies", pressAndRead), {
+  assert.deepEqual(await session.visit("/trophies", pressAndRead), {
     button: "Esconder ocultos",
     named: true,
     stored: "true",
   });
 
   // Nothing pressed this time: the page opens the way it was left.
-  assert.deepEqual(await session.visit("/?page=trophies", readReveal), {
+  assert.deepEqual(await session.visit("/trophies", readReveal), {
     button: "Esconder ocultos",
     named: true,
     stored: "true",
   });
 
-  assert.deepEqual(await session.visit("/?page=trophies", pressAndRead), {
+  assert.deepEqual(await session.visit("/trophies", pressAndRead), {
     button: "Mostrar ocultos",
     named: false,
     stored: "false",
