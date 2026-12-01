@@ -435,16 +435,23 @@ const shownLayers = loadShownLayers();
 
 // Every layer's pins hang from this one group, so a view without pins takes them all off at once.
 // Pins that crowd each other gather into one bubble showing how many there are, which keeps the map
-// light with hundreds of pins on: only the bubbles and the pins standing alone are drawn. From
-// CLUSTER_UNTIL on every pin stands alone. A bubble opens with a click.
-const CLUSTER_UNTIL = 6;
+// light with hundreds of pins on: only the bubbles and the pins standing alone are drawn, and never
+// more than MAX_SHOWN of them on screen. Each zoom has its own reach, the distance in pixels within
+// which pins gather: wide from afar, almost none up close, where pins stand alone. Should the screen
+// still show more than MAX_SHOWN, that zoom's reach widens until it does not. A bubble opens with a
+// click, and at the closest zoom fans its pins out.
+const MAX_SHOWN = 50;
+const CLUSTER_UNTIL = 6; // from this zoom on, pins stand alone unless the screen is too crowded
+const clusterReach = {}; // the reach each zoom has grown to
+
+function reachAt(zoom) {
+  return clusterReach[zoom] ?? (zoom < CLUSTER_UNTIL ? 48 : 1);
+}
 
 const pinsGroup = L.markerClusterGroup({
-  disableClusteringAtZoom: CLUSTER_UNTIL,
-  maxClusterRadius: 48,
+  maxClusterRadius: reachAt,
   showCoverageOnHover: false,
-  spiderfyOnMaxZoom: false,
-  chunkedLoading: true, // adds the pins a few at a time, so the page does not freeze at load
+  spiderfyOnMaxZoom: true,
   iconCreateFunction(cluster) {
     const count = cluster.getChildCount();
     const size = count < 10 ? "small" : count < 100 ? "medium" : "large";
@@ -456,6 +463,49 @@ const pinsGroup = L.markerClusterGroup({
     });
   },
 }).addTo(map);
+
+// The layers switched on, kept here so the group can be built again with a wider reach.
+const groupsShown = new Set();
+
+// How many pins and bubbles are drawn within the map's frame.
+function countShown() {
+  const frame = map.getContainer().getBoundingClientRect();
+
+  return [...map.getPane("markerPane").querySelectorAll(".pin, .pin-cluster")].filter((item) => {
+    const box = item.getBoundingClientRect();
+
+    return (
+      box.right > frame.left &&
+      box.left < frame.right &&
+      box.bottom > frame.top &&
+      box.top < frame.bottom
+    );
+  }).length;
+}
+
+// Widens this zoom's reach until the screen shows MAX_SHOWN pins and bubbles at most. Left alone
+// while a popup is open: building the group again would close it.
+const REACH_GROWTH = 1.6;
+const REACH_MOST = 600; // pixels; past this a bubble would gather half the screen
+
+function capShown() {
+  if (!map.hasLayer(pinsGroup) || document.querySelector(".leaflet-popup")) {
+    return;
+  }
+
+  const zoom = map.getZoom();
+
+  while (countShown() > MAX_SHOWN && reachAt(zoom) < REACH_MOST) {
+    clusterReach[zoom] = Math.min(REACH_MOST, Math.max(24, reachAt(zoom) * REACH_GROWTH));
+    pinsGroup.clearLayers();
+
+    for (const group of groupsShown) {
+      pinsGroup.addLayer(group);
+    }
+  }
+}
+
+map.on("moveend", capShown);
 
 for (const [id, layer] of Object.entries(PIN_LAYERS)) {
   const button = document.querySelector(`[data-layer="${id}"]`);
@@ -470,6 +520,7 @@ for (const [id, layer] of Object.entries(PIN_LAYERS)) {
   }
 
   if (button.getAttribute("aria-pressed") === "true") {
+    groupsShown.add(group);
     pinsGroup.addLayer(group);
   }
 
@@ -480,12 +531,17 @@ for (const [id, layer] of Object.entries(PIN_LAYERS)) {
     saveShownLayers();
 
     if (show) {
+      groupsShown.add(group);
       pinsGroup.addLayer(group);
+      capShown();
     } else {
+      groupsShown.delete(group);
       pinsGroup.removeLayer(group);
     }
   });
 }
+
+capShown();
 
 // Layer tooltips. The layer cells sit in a list that scrolls, and style.css pins their tooltips to
 // the window so the list does not clip them: it needs to be told where each cell is on screen.

@@ -211,3 +211,48 @@ test("pins are drawn in white ink on the light theme and in black ink on the dar
   assert.equal(dark.icon, "rgb(0, 0, 0)");
   assert.notEqual(dark.fill, light.fill, "a brighter tone on the dark theme");
 });
+
+test("the map never draws more than 50 pins and bubbles at once, whatever the zoom", async () => {
+  const counts = await site.visit("/", async ({ wait }) => {
+    // Every layer on: the most there can be.
+    for (const button of document.querySelectorAll("[data-layer]")) {
+      if (button.getAttribute("aria-pressed") !== "true") {
+        button.click();
+      }
+    }
+
+    const frame = document.querySelector("#map").getBoundingClientRect();
+    const shown = () =>
+      [...document.querySelectorAll(".leaflet-marker-pane .pin, .leaflet-marker-pane .pin-cluster")]
+        .map((item) => item.getBoundingClientRect())
+        .filter(
+          (box) =>
+            box.right > frame.left &&
+            box.left < frame.right &&
+            box.bottom > frame.top &&
+            box.top < frame.bottom,
+        ).length;
+    const out = [];
+
+    // Zoom first, then move: the cluster group does not lay its pins out again when both change
+    // in one jump without animation.
+    for (const zoom of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
+      map.setZoom(zoom, { animate: false });
+      await wait(200);
+      map.panTo([-370, 340], { animate: false });
+      await wait(300);
+      out.push({ zoom, shown: shown() });
+    }
+
+    return out;
+  });
+
+  for (const { zoom, shown } of counts) {
+    assert.ok(shown <= 50, `zoom ${zoom}: ${shown} on screen`);
+  }
+
+  assert.ok(
+    counts.some(({ shown }) => shown > 0),
+    "and the map does show pins",
+  );
+});
