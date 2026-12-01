@@ -33,6 +33,7 @@
   --pin-animals: #8a5a2c;
   --pin-ramps: #cc3329;
   --pin-meteorites: #7a6a00;
+  --pin-flamingos: #0b7285;
   --pin-ink: #fff;
 
   /* Trophy grades, and the mark on what is done. */
@@ -66,6 +67,7 @@
     --pin-animals: #d39a5c;
     --pin-ramps: #ff5c50;
     --pin-meteorites: #ffe14d;
+    --pin-flamingos: #3bdbe6;
     --pin-ink: #000;
   }
 }
@@ -87,6 +89,7 @@
   --pin-animals: #d39a5c;
   --pin-ramps: #ff5c50;
   --pin-meteorites: #ffe14d;
+  --pin-flamingos: #3bdbe6;
   --pin-ink: #000;
 }
 
@@ -726,6 +729,10 @@ body {
 
 .pin--meteorites {
   --pin: var(--pin-meteorites);
+}
+
+.pin--flamingos {
+  --pin: var(--pin-flamingos);
 }
 
 /* Cluster: a square standing for the pins it gathers, the same shape as a pin, with their count in

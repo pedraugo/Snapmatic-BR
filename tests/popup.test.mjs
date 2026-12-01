@@ -110,6 +110,7 @@ test("every layer's pins open a popup, with the layer as the category", async ()
     animals: ["ANIMALS", "Animais e pontos de caça"],
     ramps: ["RAMPS", "Rampas de salto"],
     meteorites: ["METEORITES", "Meteoritos"],
+    flamingos: ["FLAMINGOS", "Flamingos de cocaína"],
   };
 
   for (const [id, [list, category]] of Object.entries(layers)) {
@@ -253,6 +254,7 @@ test("every pin of every layer carries a description", async () => {
       ANIMALS,
       RAMPS,
       METEORITES,
+      FLAMINGOS,
     }).map(([layer, list]) => ({
       layer,
       missing: list.filter((pin) => !pin.description?.trim()).map((pin) => pin.name),

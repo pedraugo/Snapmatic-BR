@@ -6,8 +6,8 @@ const MAP_WIDTH = 68000; // map size in pixels at NATIVE_ZOOM
 const MAP_HEIGHT = 88000;
 
 // Pin layers toggled from the toolbar. CARDS, MEDITATION, MAGAZINES, UNDERWATER, TREASURES,
-// ANIMALS, RAMPS and METEORITES come from the files of the same name in assets/, loaded before this
-// script.
+// ANIMALS, RAMPS, METEORITES and FLAMINGOS come from the files of the same name in assets/, loaded
+// before this script.
 // Each is a list of { name, lat, lon } in Leaflet's own coordinates for this map,
 // the same ones a click event reports in `latlng`.
 const PIN_LAYERS = {
@@ -19,6 +19,7 @@ const PIN_LAYERS = {
   animals: { pins: ANIMALS, icon: "ph-paw-print" },
   ramps: { pins: RAMPS, icon: "ph-barricade" },
   meteorites: { pins: METEORITES, icon: "ph-meteor" },
+  flamingos: { pins: FLAMINGOS, icon: "ph-pill" },
 };
 
 const map = L.map("map", {
