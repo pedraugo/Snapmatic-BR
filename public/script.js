@@ -879,6 +879,87 @@ function renderTrophies() {
   trophiesList.replaceChildren(...TROPHIES.map(trophyRow));
 }
 
+// News page: Rockstar's own posts about GTA VI, NEWS from assets/news.js, newest first. Each is a
+// card with its date, whether it is news or a title update, its title, a summary, its points and a
+// link to the original. Written once, the first time the page opens.
+const newsList = document.querySelector("#news-list");
+const NEWS_DATE = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: "UTC" });
+
+function newsCard({ date, kind, version, title, description, items = [], url }) {
+  const card = document.createElement("li");
+
+  card.className = "news";
+  card.innerHTML = `
+    <p class="news__meta">
+      <span class="news__kind"></span>
+      <time class="news__date"></time>
+    </p>
+    <h3 class="news__title"></h3>
+    <p class="news__description"></p>
+    <ul class="news__items"></ul>
+    <a class="news__link" target="_blank" rel="noopener">
+      Ler na Rockstar Games <i class="ph ph-arrow-square-out" aria-hidden="true"></i>
+    </a>`;
+
+  // Everything from the data goes in as text, never as markup.
+  const isUpdate = kind === "update";
+
+  card.querySelector(".news__kind").textContent = isUpdate
+    ? `Atualização${version ? ` ${version}` : ""}`
+    : "Notícia";
+  card.querySelector(".news__kind").classList.toggle("news__kind--update", isUpdate);
+
+  const time = card.querySelector(".news__date");
+
+  time.dateTime = date;
+  time.textContent = NEWS_DATE.format(new Date(`${date}T00:00:00Z`));
+  card.querySelector(".news__title").textContent = title;
+  card.querySelector(".news__description").textContent = description;
+
+  const list = card.querySelector(".news__items");
+
+  list.replaceChildren(
+    ...items.map((item) => {
+      const point = document.createElement("li");
+
+      point.textContent = item;
+
+      return point;
+    }),
+  );
+  list.hidden = items.length === 0;
+
+  const link = card.querySelector(".news__link");
+
+  // Only a link to Rockstar's own sites is offered.
+  if (/^https:\/\/([a-z0-9-]+\.)*rockstargames\.com\//.test(url ?? "")) {
+    link.href = url;
+  } else {
+    link.remove();
+  }
+
+  return card;
+}
+
+function renderNews() {
+  if (newsList.childElementCount) {
+    return;
+  }
+
+  if (NEWS.length === 0) {
+    const empty = document.createElement("li");
+
+    empty.className = "news news--empty";
+    empty.textContent = "Nenhuma notícia por enquanto.";
+    newsList.replaceChildren(empty);
+    return;
+  }
+
+  const newest = [...NEWS].sort((a, b) => b.date.localeCompare(a.date));
+
+  newsList.replaceChildren(...newest.map(newsCard));
+}
+
 // Views. The navbar swaps what fills the screen above it, one view for each of its buttons:
 //   map       the map with its toolbar and the pins of the layers switched on
 //   share     the map alone, with no toolbar and no pins, and a pin standing in its middle
@@ -893,6 +974,7 @@ const shareSend = document.querySelector("#share-send");
 const toolbar = document.querySelector(".toolbar");
 const tabs = document.querySelectorAll(".navbar__button");
 const pages = {
+  news: document.querySelector("#news"),
   trophies: document.querySelector("#trophies"),
   profile: document.querySelector("#profile"),
 };
@@ -1071,6 +1153,10 @@ function showView(view) {
     } else {
       tab.removeAttribute("aria-current");
     }
+  }
+
+  if (view === "news") {
+    renderNews();
   }
 
   if (view === "trophies") {

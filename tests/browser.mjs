@@ -319,7 +319,7 @@ export async function startSite() {
     // The views' own pages. Published, scripts/pages.mjs writes each as a copy of index.html with its
     // own link preview, and GitHub Pages serves share.html at /share. The app is the same in all of
     // them, so here index.html stands in for each.
-    if (path === "/" || /^\/(share|trophies|profile)(\.html)?$/.test(path)) {
+    if (path === "/" || /^\/(share|news|trophies|profile)(\.html)?$/.test(path)) {
       path = "/index.html";
     }
 

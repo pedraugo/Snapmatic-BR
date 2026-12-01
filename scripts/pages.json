@@ -15,6 +15,14 @@
     "description": "Veja no mapa de Leonida o ponto que compartilharam com você em GTA VI.",
     "image": "og-share.jpg"
   },
+  "news": {
+    "file": "news.html",
+    "path": "news",
+    "label": "Notícias",
+    "title": "Notícias · Snapmatic.com.br",
+    "description": "As novidades oficiais da Rockstar sobre GTA VI: notícias e notas de atualização, resumidas em português.",
+    "image": "og-news.jpg"
+  },
   "trophies": {
     "file": "trophies.html",
     "path": "trophies",

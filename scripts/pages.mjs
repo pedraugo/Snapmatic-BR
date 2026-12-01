@@ -5,6 +5,7 @@
 // map. Here each view gets a copy of the built index.html with its own tags from pages.json:
 //
 //   dist/share.html     served by GitHub Pages at /share
+//   dist/news.html      served at /news
 //   dist/trophies.html  served at /trophies
 //   dist/profile.html   served at /profile
 //

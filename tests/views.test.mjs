@@ -200,7 +200,7 @@ test("every view opens for a visitor with a name and a console saved", async (t)
     addEventListener("error", (event) => errors.push(event.message));
 
     return {
-      views: ["share", "trophies", "profile", "map"].map((view) => {
+      views: ["share", "news", "trophies", "profile", "map"].map((view) => {
         document.querySelector(`.navbar__button[data-view="${view}"]`).click();
 
         return document.querySelector('.navbar__button[aria-current="page"]').dataset.view;
@@ -209,5 +209,8 @@ test("every view opens for a visitor with a name and a console saved", async (t)
     };
   });
 
-  assert.deepEqual(opened, { views: ["share", "trophies", "profile", "map"], errors: [] });
+  assert.deepEqual(opened, {
+    views: ["share", "news", "trophies", "profile", "map"],
+    errors: [],
+  });
 });

@@ -60,7 +60,7 @@ for (const device of DEVICES) {
   describe(`${device.name}, ${device.width}px wide`, () => {
     const visit = (address, run) => site.visit(address, run, { width: device.width });
 
-    for (const page of ["map", "share", "trophies", "profile"]) {
+    for (const page of ["map", "share", "news", "trophies", "profile"]) {
       test(`${page}: nothing runs off the side, and the navbar sits at the bottom`, async () => {
         const address = page === "map" ? "/" : `/${page}`;
         const frame = await visit(address, readFrame);
@@ -115,7 +115,7 @@ for (const device of DEVICES) {
 
       assert.deepEqual(
         labels.map((label) => label.name),
-        ["Mapa", "Compartilhar", "Troféus", "Perfil"],
+        ["Mapa", "Compartilhar", "Notícias", "Troféus", "Perfil"],
         "every cell keeps its name for screen readers",
       );
 
@@ -138,14 +138,15 @@ for (const device of DEVICES) {
         }),
       );
 
-      assert.equal(cells.length, 4);
+      assert.equal(cells.length, 5);
 
       if (device.wide) {
         for (const cell of cells) {
           assert.equal(cell.width, 128);
         }
 
-        const middle = (cells[0].left + cells[3].left + cells[3].width) / 2;
+        const last = cells.at(-1);
+        const middle = (cells[0].left + last.left + last.width) / 2;
 
         assert.ok(Math.abs(middle - device.width / 2) <= 1, "the cells are in the middle");
       } else {

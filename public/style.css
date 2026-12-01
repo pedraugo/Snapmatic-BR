@@ -1163,6 +1163,93 @@ body {
   background: var(--bar);
 }
 
+/* News: one card for each post, newest first, with a line between one and the next. */
+.news-list {
+  margin: 0;
+  padding: 0 20px;
+  border-top: 1px solid var(--ui-line);
+  list-style: none;
+}
+
+.news {
+  padding: 18px 0;
+  border-top: 1px solid var(--ui-line);
+}
+
+.news:first-child {
+  border-top: 0;
+}
+
+.news--empty {
+  color: var(--ui-text-dim);
+  font-size: 13px;
+}
+
+.news__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 8px;
+  color: var(--ui-text-dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.news__kind {
+  padding: 3px 7px;
+  background: var(--ui-selected);
+  color: var(--ui-text);
+}
+
+/* A title update stands out from the other news with the sunset gradient under it. */
+.news__kind--update {
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, var(--accent-stops)) 1;
+}
+
+.news__title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.news__description {
+  margin: 0;
+  color: var(--ui-text-dim);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.news__items {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.news__items li + li {
+  margin-top: 4px;
+}
+
+.news__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--ui-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.news__link:focus-visible {
+  outline: 2px solid var(--ui-text);
+  outline-offset: 2px;
+}
+
 /* Trophies: a bar running from the trophies earned to all there are, under it how many of each
    grade are earned, then one row for each trophy. */
 .trophy-summary {

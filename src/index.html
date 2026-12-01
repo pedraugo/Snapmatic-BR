@@ -304,6 +304,19 @@
     </nav>
 
     <!-- The pages the navbar shows in place of the map, one at a time. script.js fills them. -->
+    <section class="page" id="news" aria-labelledby="news-title" hidden>
+      <div class="page__panel">
+        <h2 class="page__title" id="news-title">Notícias</h2>
+        <!-- Filled from assets/news.js the first time the page opens: Rockstar's own posts about
+             GTA VI, newest first, each with a link to the original. -->
+        <ol class="news-list" id="news-list"></ol>
+        <p class="page__hint">
+          Resumos em português das notícias e notas de atualização oficiais da Rockstar Games sobre
+          GTA VI. Cada uma tem o link para a publicação original.
+        </p>
+      </div>
+    </section>
+
     <section class="page" id="trophies" aria-labelledby="trophies-title" hidden>
       <div class="page__panel">
         <div class="page__header">
@@ -451,6 +464,10 @@
         <i class="ph ph-share-network" aria-hidden="true"></i>
         <span class="navbar__label">Compartilhar</span>
       </button>
+      <button type="button" class="navbar__button" data-view="news">
+        <i class="ph ph-newspaper" aria-hidden="true"></i>
+        <span class="navbar__label">Notícias</span>
+      </button>
       <button type="button" class="navbar__button" data-view="trophies">
         <i class="ph ph-trophy" aria-hidden="true"></i>
         <span class="navbar__label">Troféus</span>
@@ -482,6 +499,7 @@
     <script src="assets/meteorites.js"></script>
     <script src="assets/flamingos.js"></script>
     <script src="assets/trophies.js"></script>
+    <script src="assets/news.js"></script>
     <script src="../public/script.js"></script>
   </body>
 </html>

@@ -10,7 +10,7 @@
          slash at the end, /share/, finds no file and lands here. This sends it on to the view, the
          rest of the address kept, and anything else to the map. -->
     <script>
-      const view = location.pathname.match(/^(.*\/)(share|trophies|profile)(?:\.html)?\/+$/);
+      const view = location.pathname.match(/^(.*\/)(share|news|trophies|profile)(?:\.html)?\/+$/);
 
       location.replace(
         view ? view[1] + view[2] + location.search + location.hash : "/" + location.search,
