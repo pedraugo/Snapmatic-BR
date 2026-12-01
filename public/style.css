@@ -660,11 +660,16 @@ body {
   }
 }
 
-/* Four cells leave a narrow phone little room, so there the labels are set tighter: the longest,
-   Compartilhar, would otherwise run into its neighbours. */
-@media (max-width: 380px) {
-  .navbar__button {
-    letter-spacing: 0.02em;
+/* On a phone the cells show their icons alone. The labels stay in the page, out of sight, so a
+   screen reader still names each cell; on a wider screen they show under the icons. */
+@media (max-width: 767px) {
+  .navbar__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

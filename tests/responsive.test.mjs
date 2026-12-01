@@ -100,6 +100,35 @@ for (const device of DEVICES) {
       assert.ok(toolbar.bottom <= toolbar.navbarTop, "the toolbar stays clear of the navbar");
     });
 
+    test("navbar: labels show on a computer or tablet, and only the icons on a phone", async () => {
+      const labels = await visit("/", () =>
+        [...document.querySelectorAll(".navbar__button")].map((button) => {
+          const label = button.querySelector(".navbar__label");
+
+          return {
+            name: label.textContent,
+            seen: label.getBoundingClientRect().width > 1,
+            icon: button.querySelector("i").getBoundingClientRect().width > 0,
+          };
+        }),
+      );
+
+      assert.deepEqual(
+        labels.map((label) => label.name),
+        ["Mapa", "Compartilhar", "Troféus", "Perfil"],
+        "every cell keeps its name for screen readers",
+      );
+
+      for (const label of labels) {
+        assert.equal(
+          label.seen,
+          device.wide,
+          `${label.name}: label ${device.wide ? "shown" : "hidden"}`,
+        );
+        assert.equal(label.icon, true);
+      }
+    });
+
     test("navbar: cells share the strip on a phone, and gather in the middle past it", async () => {
       const cells = await visit("/", () =>
         [...document.querySelectorAll(".navbar__button")].map((button) => {
