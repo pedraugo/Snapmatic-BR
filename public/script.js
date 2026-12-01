@@ -111,6 +111,80 @@ map.setMaxBounds(maxBounds);
 // Saved from here on, not before: the opening view is not one the visitor chose.
 map.on("moveend", saveView);
 
+// Place names over the map, REGIONS from assets/regions.js, in three sizes by level: counties and
+// the largest regions, then cities, towns and islands, then districts. Each level shows across a
+// band of zooms, so the map names the large places from afar and the small ones up close. Where two
+// names would overlap, the larger place keeps its name and the other waits for a closer zoom. They
+// sit in a pane of their own, over the tiles and under the pins, and take no clicks.
+const REGION_ZOOMS = { 1: [0, 1], 2: [1.5, 4.5], 3: [3.5, MAX_ZOOM] };
+const REGION_GAP = 6; // pixels kept clear around a name
+
+map.createPane("regions");
+map.getPane("regions").style.zIndex = 450; // over the tiles (200), under the pins (600)
+map.getPane("regions").style.pointerEvents = "none";
+
+// Larger places first: they are placed first, and win where names meet.
+const regionLabels = [...REGIONS]
+  .sort((a, b) => a.level - b.level)
+  .map(({ name, level, lat, lon }) => {
+    const label = L.marker([lat, lon], {
+      pane: "regions",
+      interactive: false,
+      keyboard: false,
+      icon: L.divIcon({
+        className: `region region--${level}`,
+        html: "<span></span>",
+        iconSize: null,
+      }),
+    });
+
+    label.level = level;
+    label.name = name;
+
+    return label;
+  });
+
+function updateRegions() {
+  const zoom = map.getZoom();
+  const taken = [];
+
+  for (const label of regionLabels) {
+    const [from, to] = REGION_ZOOMS[label.level] ?? REGION_ZOOMS[3];
+
+    if (zoom < from || zoom > to) {
+      label.remove();
+      continue;
+    }
+
+    if (!map.hasLayer(label)) {
+      label.addTo(map);
+      // One word to a line: "Leonard County" stacks as "Leonard" over "County".
+      label.getElement().firstChild.textContent = label.name.replaceAll(" ", "\n");
+    }
+
+    const element = label.getElement();
+    const box = element.firstChild.getBoundingClientRect();
+    const clear = taken.every(
+      (other) =>
+        box.right + REGION_GAP < other.left ||
+        box.left - REGION_GAP > other.right ||
+        box.bottom + REGION_GAP < other.top ||
+        box.top - REGION_GAP > other.bottom,
+    );
+
+    // A name that would overlap one placed before it stays out of sight, but in the page, so its
+    // size is known again at the next zoom.
+    element.style.visibility = clear ? "" : "hidden";
+
+    if (clear) {
+      taken.push(box);
+    }
+  }
+}
+
+map.on("zoomend", updateRegions);
+updateRegions();
+
 // Zoom buttons.
 const zoomInButton = document.querySelector('[data-action="zoom-in"]');
 const zoomOutButton = document.querySelector('[data-action="zoom-out"]');
@@ -879,7 +953,7 @@ function renderTrophies() {
   trophiesList.replaceChildren(...TROPHIES.map(trophyRow));
 }
 
-// News page: Rockstar's own posts about GTA VI, NEWS from assets/news.js, newest first. Each is a
+// News page: Rockstar's patch notes for GTA VI, NEWS from assets/news.js, newest first. Each is a
 // card with its date, whether it is news or a title update, its title, a summary, its points and a
 // link to the original. Written once, the first time the page opens.
 const newsList = document.querySelector("#news-list");
@@ -898,7 +972,7 @@ function newsCard({ date, kind, version, title, description, items = [], url }) 
     <p class="news__description"></p>
     <ul class="news__items"></ul>
     <a class="news__link" target="_blank" rel="noopener">
-      Ler na Rockstar Games <i class="ph ph-arrow-square-out" aria-hidden="true"></i>
+      Ver as notas completas <i class="ph ph-arrow-square-out" aria-hidden="true"></i>
     </a>`;
 
   // Everything from the data goes in as text, never as markup.

@@ -25,6 +25,8 @@ Cada camada é um arquivo JavaScript que define uma lista de objetos `{ name, la
 - [Rampas de salto](https://snapmatic.com.br/assets/ramps.js): posições das rampas dos saltos de acrobacia (stunt jumps), na constante `RAMPS`.
 - [Meteoritos](https://snapmatic.com.br/assets/meteorites.js): posições dos fragmentos de meteorito, na constante `METEORITES`.
 - [Flamingos de cocaína](https://snapmatic.com.br/assets/flamingos.js): posições dos flamingos de cocaína, na constante `FLAMINGOS`.
+- [Notas de atualização](https://snapmatic.com.br/assets/news.js): resumos em português das notas de atualização oficiais da Rockstar para GTA VI, na constante `NEWS`.
+- [Regiões](https://snapmatic.com.br/assets/regions.js): nomes de condados, cidades e bairros com a posição no mapa, na constante `REGIONS`.
 
 A lista de troféus fica em outro arquivo, sem posições:
 

@@ -36,6 +36,10 @@
   --pin-flamingos: #0b7285;
   --pin-ink: #fff;
 
+  /* Place names: black with a white halo on the light theme, the other way round on the dark. */
+  --region-ink: #000;
+  --region-halo: 255, 255, 255;
+
   /* Trophy grades, and the mark on what is done. */
   --grade-platinum: #7c9cc0;
   --grade-gold: #d4a017;
@@ -69,6 +73,8 @@
     --pin-meteorites: #ffe14d;
     --pin-flamingos: #3bdbe6;
     --pin-ink: #000;
+    --region-ink: #fff;
+    --region-halo: 0, 0, 0;
   }
 }
 
@@ -91,6 +97,8 @@
   --pin-meteorites: #ffe14d;
   --pin-flamingos: #3bdbe6;
   --pin-ink: #000;
+  --region-ink: #fff;
+  --region-halo: 0, 0, 0;
 }
 
 :root[data-theme="light"] {
@@ -704,6 +712,50 @@ body {
   left: 0;
   height: 2px;
   background: linear-gradient(90deg, var(--accent-stops));
+}
+
+/* Place names: text in the theme's ink with a halo of the opposite colour, so it reads over land and
+   water. The size tells the kind of place: counties and the largest regions, then cities, then
+   districts. */
+.region {
+  display: grid;
+  place-items: center;
+}
+
+.region span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--region-ink);
+  font-family: var(--ui-font);
+  line-height: 1.1;
+  text-align: center;
+  white-space: pre; /* one word to a line, as script.js sets the name */
+  opacity: 0.8; /* names sit back, so the map and the pins come first */
+  text-shadow:
+    0 0 3px rgba(var(--region-halo), 0.9),
+    0 1px 2px rgba(var(--region-halo), 0.8),
+    0 0 8px rgba(var(--region-halo), 0.5);
+  pointer-events: none;
+  user-select: none;
+}
+
+.region--1 span {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.region--2 span {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.region--3 span {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
 }
 
 /* Pins: blips as the game draws them, a square with rounded corners in the layer's colour, with
