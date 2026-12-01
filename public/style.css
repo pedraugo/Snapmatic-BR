@@ -458,12 +458,15 @@ body {
 
 /* Same colour as the open ocean in the tiles, so the map edge is invisible. In the dark theme the
    tiles are dimmed, and the ocean around them is the colour #2f90b0 takes under the same filter. Only
-   the tiles are dimmed: the pins, popups and tooltips over them keep their colours. */
+   the tiles are dimmed: the pins, popups and tooltips over them keep their colours.
+   The filter goes on each tile, not on the pane that holds them: Leaflet moves every tile with a 3D
+   transform, which gives it a layer of its own, and Safari and every iPhone browser draw those
+   layers past a filter set on an ancestor, so the map stayed light there. */
 .leaflet-container {
   background: var(--map-ocean);
 }
 
-.leaflet-tile-pane {
+.leaflet-tile {
   filter: var(--map-filter);
 }
 

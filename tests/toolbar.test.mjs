@@ -133,13 +133,15 @@ test("the dark theme dims the map's tiles and its ocean, and leaves the pins alo
   t.after(() => session.close());
 
   const read = () => ({
-    tiles: getComputedStyle(document.querySelector(".leaflet-tile-pane")).filter,
+    tiles: getComputedStyle(document.querySelector(".leaflet-tile")).filter,
+    pane: getComputedStyle(document.querySelector(".leaflet-tile-pane")).filter,
     ocean: getComputedStyle(document.querySelector("#map")).backgroundColor,
     pins: getComputedStyle(document.querySelector(".leaflet-marker-pane")).filter,
   });
 
   assert.deepEqual(await session.visit("/", read), {
     tiles: "none",
+    pane: "none",
     ocean: "rgb(47, 144, 176)",
     pins: "none",
   });
@@ -153,7 +155,9 @@ test("the dark theme dims the map's tiles and its ocean, and leaves the pins alo
     }`,
   );
 
+  // On each tile, never on the pane: Safari draws the tiles past a filter set on the pane.
   assert.equal(dark.tiles, 'url("#map-dark") saturate(1.5)');
+  assert.equal(dark.pane, "none");
   assert.equal(dark.ocean, "rgb(0, 59, 92)");
   assert.equal(dark.pins, "none");
 });
