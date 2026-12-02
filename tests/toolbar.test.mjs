@@ -116,6 +116,77 @@ test("the theme button switches the theme, and the next visit opens in it", asyn
   assert.deepEqual(back.statusBar, ["#2f90b0", "#2f90b0"]);
 });
 
+test("the status bar takes the background colour on the pages, and the map's ocean on the map and on Compartilhar", async (t) => {
+  // Runs in the page: the colour both status bar tags name, or null where they differ.
+  const readBar = `() => {
+    const root = getComputedStyle(document.documentElement);
+    const bars = [...document.querySelectorAll('meta[name="theme-color"]')].map((bar) => bar.content);
+
+    return {
+      bar: bars.every((bar) => bar === bars[0]) ? bars[0] : null,
+      background: root.getPropertyValue("--ui-background").trim(),
+      ocean: root.getPropertyValue("--map-ocean").trim(),
+    };
+  }`;
+
+  // Opened at each view's own address.
+  for (const [address, colour] of [
+    ["/", "ocean"],
+    ["/share", "ocean"],
+    ["/news", "background"],
+    ["/trophies", "background"],
+    ["/profile", "background"],
+  ]) {
+    const page = await site.visit(address, readBar);
+
+    assert.equal(page.bar, page[colour], `${address} takes the ${colour}`);
+    assert.notEqual(page.background, page.ocean);
+  }
+
+  // Reached through the navbar, without loading the page again.
+  const steps = await site.visit(
+    "/",
+    `() => {
+      const read = ${readBar};
+
+      return ["news", "share", "trophies", "map", "profile"].map((view) => {
+        document.querySelector('.navbar__button[data-view="' + view + '"]').click();
+
+        return read();
+      });
+    }`,
+  );
+
+  assert.deepEqual(
+    steps.map((step) => step.bar),
+    ["background", "ocean", "background", "ocean", "background"].map((colour) => steps[0][colour]),
+  );
+
+  // A chosen theme changes the colour under the page too, and the next visit opens with it.
+  const session = await site.session();
+
+  t.after(() => session.close());
+
+  await session.visit("/", () => document.querySelector('[data-action="theme"]').click());
+
+  const dark = await session.visit("/trophies", readBar);
+
+  assert.equal(dark.bar, "#000");
+  assert.equal(dark.background, "#000");
+
+  // Back on the map, the dark ocean.
+  const map = await session.visit(
+    "/trophies",
+    `() => {
+      document.querySelector('.navbar__button[data-view="map"]').click();
+
+      return (${readBar})();
+    }`,
+  );
+
+  assert.equal(map.bar, "#003b5c");
+});
+
 test("the theme is put back by a script ahead of the styles, before anything is drawn", async () => {
   const head = await site.visit("/", () => {
     const script = document.querySelector("head > script:not([type])");

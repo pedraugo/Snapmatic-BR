@@ -1002,11 +1002,12 @@ body {
   font-family: var(--ui-font);
 }
 
-/* Under the status bar, where the page reaches it: a strip of the map's ocean, as tall as the bar
-   and from edge to edge, which stays in place while the page scrolls under it. The app installed
-   on an iPhone is drawn under the status bar, whose clock and icons are always white there: they
-   would be lost on a white page. Anywhere else the bar is not the page's, the inset is zero and
-   so is the strip. */
+/* Under the status bar, where the page reaches it: a strip of the background colour, as tall as
+   the bar and from edge to edge, which stays in place while the page scrolls under it. The app
+   installed on an iPhone is drawn under the status bar: on the map and on Compartilhar the map
+   fills it, and on the pages this strip does, so what scrolls never runs under the clock. The
+   clock and the icons are always white there, so they show in the dark theme and are faint in the
+   light one. Anywhere else the bar is not the page's, the inset is zero and so is the strip. */
 .page::before {
   content: "";
   position: sticky;
@@ -1015,7 +1016,7 @@ body {
   display: block;
   height: var(--safe-top);
   margin: 0 calc(-1 * var(--safe-right)) 0 calc(-1 * var(--safe-left));
-  background: var(--map-ocean);
+  background: var(--ui-background);
 }
 
 /* On a wider screen the content becomes a framed panel down the middle, over the background colour. */

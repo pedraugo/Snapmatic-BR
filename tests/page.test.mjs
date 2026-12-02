@@ -79,7 +79,7 @@ test("the controls keep within the safe area of a screen with a notch and a home
   assert.equal(frame.after.map, frame.before.map - 34);
 });
 
-test("installed on an iPhone the page is drawn under the status bar, with a strip of ocean under it on the pages", async () => {
+test("installed on an iPhone the page is drawn under the status bar, with a strip of the background colour under it on the pages", async () => {
   const page = await site.visit(
     "/trophies",
     async ({ wait }) => {
@@ -90,6 +90,7 @@ test("installed on an iPhone the page is drawn under the status bar, with a stri
         return {
           height: strip.height,
           position: strip.position,
+          colour: strip.backgroundColor,
           title: Math.round(panel.querySelector(".page__title").getBoundingClientRect().top),
         };
       };
@@ -101,6 +102,8 @@ test("installed on an iPhone the page is drawn under the status bar, with a stri
 
       return {
         style: document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content,
+        background: getComputedStyle(document.body).backgroundColor,
+        ocean: getComputedStyle(document.querySelector(".leaflet-container")).backgroundColor,
         before,
         after: read(),
       };
@@ -111,10 +114,22 @@ test("installed on an iPhone the page is drawn under the status bar, with a stri
   assert.equal(page.style, "black-translucent");
 
   // With no status bar over the page there is no strip, and the page starts at the top.
-  assert.deepEqual(page.before, { height: "0px", position: "sticky", title: 0 });
+  assert.deepEqual(page.before, {
+    height: "0px",
+    position: "sticky",
+    colour: page.background,
+    title: 0,
+  });
 
-  // Under one, the strip is as tall as the bar and the page starts below it.
-  assert.deepEqual(page.after, { height: "47px", position: "sticky", title: 47 });
+  // Under one, the strip is as tall as the bar and the page starts below it. It is the colour of
+  // the background, not of the map's ocean.
+  assert.deepEqual(page.after, {
+    height: "47px",
+    position: "sticky",
+    colour: page.background,
+    title: 47,
+  });
+  assert.notEqual(page.background, page.ocean);
 });
 
 test("the installed app is as tall as the whole screen, which 100% falls short of on an iPhone", async () => {

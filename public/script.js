@@ -229,10 +229,23 @@ function currentTheme() {
   return chosenTheme ?? (deviceIsDark.matches ? "dark" : "light");
 }
 
-// The button offers the other theme: the moon while the page is light, the sun while it is dark.
 // The status bar, in the installed app and in the browsers that colour theirs, takes the colour of
-// the map's ocean in the theme on screen: index.html names one for each of the device's themes,
-// and here both are given the one on screen, so a chosen theme wins over the device's.
+// what is under it in the theme on screen: the map's ocean on the map and on Compartilhar, and the
+// background colour on the pages shown in the map's place, Notícias, Troféus and Perfil.
+// index.html names the ocean for each of the device's themes, and here both are given the colour
+// on screen, so a chosen theme wins over the device's.
+function updateStatusBar() {
+  const onPage = document.querySelector(".page:not([hidden])");
+  const colour = getComputedStyle(document.documentElement)
+    .getPropertyValue(onPage ? "--ui-background" : "--map-ocean")
+    .trim();
+
+  for (const bar of statusBars) {
+    bar.content = colour;
+  }
+}
+
+// The button offers the other theme: the moon while the page is light, the sun while it is dark.
 function updateTheme() {
   const isDark = currentTheme() === "dark";
   const label = isDark ? "Tema claro" : "Tema escuro";
@@ -241,11 +254,7 @@ function updateTheme() {
     document.documentElement.dataset.theme = chosenTheme;
   }
 
-  const ocean = getComputedStyle(document.documentElement).getPropertyValue("--map-ocean").trim();
-
-  for (const bar of statusBars) {
-    bar.content = ocean;
-  }
+  updateStatusBar();
 
   themeButton.querySelector("i").className = isDark ? "ph ph-sun" : "ph ph-moon";
   themeButton.dataset.tooltip = label;
@@ -1342,6 +1351,9 @@ function showView(view) {
   for (const [name, page] of Object.entries(pages)) {
     page.hidden = name !== view;
   }
+
+  // The map's ocean over the map, the background colour over a page.
+  updateStatusBar();
 
   for (const tab of tabs) {
     if (tab.dataset.view === view) {
