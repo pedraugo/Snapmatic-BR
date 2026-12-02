@@ -3,40 +3,45 @@
     "file": "index.html",
     "path": "",
     "label": "Mapa",
-    "title": "Snapmatic.com.br",
-    "description": "Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI.",
+    "title": "Mapa interativo de GTA 6: colecionáveis e troféus · Snapmatic BR",
+    "heading": "Snapmatic BR: mapa interativo de GTA 6",
+    "description": "Mapa interativo de GTA 6 em português: encontre colecionáveis, compartilhe locais de Leonida e acompanhe seus troféus e seu progresso.",
     "image": "og.jpg"
   },
   "share": {
     "file": "share.html",
     "path": "share",
     "label": "Compartilhar",
-    "title": "Compartilhar · Snapmatic.com.br",
-    "description": "Veja no mapa de Leonida o ponto que compartilharam com você em GTA VI.",
+    "title": "Compartilhar · Snapmatic BR",
+    "heading": "Compartilhar localização no mapa de GTA 6",
+    "description": "Veja no mapa de Leonida o ponto que compartilharam com você em GTA 6.",
     "image": "og-share.jpg"
   },
   "news": {
     "file": "news.html",
     "path": "news",
     "label": "Notícias",
-    "title": "Notícias · Snapmatic.com.br",
-    "description": "As notas de atualização oficiais da Rockstar para GTA VI: todas as correções de cada patch.",
+    "title": "Notícias · Snapmatic BR",
+    "heading": "Notícias e notas de atualização de GTA 6",
+    "description": "As notas de atualização oficiais da Rockstar para GTA 6: todas as correções de cada patch.",
     "image": "og-news.jpg"
   },
   "trophies": {
     "file": "trophies.html",
     "path": "trophies",
     "label": "Troféus",
-    "title": "Troféus · Snapmatic.com.br",
-    "description": "Acompanhe os 55 troféus de GTA VI e marque os que você já ganhou.",
+    "title": "Troféus · Snapmatic BR",
+    "heading": "Troféus de GTA 6",
+    "description": "Acompanhe os 55 troféus de GTA 6 e marque os que você já ganhou.",
     "image": "og-trophies.jpg"
   },
   "profile": {
     "file": "profile.html",
     "path": "profile",
     "label": "Perfil",
-    "title": "Perfil · Snapmatic.com.br",
-    "description": "Seu progresso em GTA VI: os colecionáveis que encontrou no mapa e os troféus que ganhou.",
+    "title": "Perfil · Snapmatic BR",
+    "heading": "Perfil e progresso em GTA 6",
+    "description": "Seu progresso em GTA 6: os colecionáveis que encontrou no mapa e os troféus que ganhou.",
     "image": "og-profile.jpg"
   }
 }

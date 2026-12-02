@@ -1,7 +1,7 @@
 {
-  "name": "Snapmatic.com.br",
+  "name": "Snapmatic BR",
   "short_name": "Snapmatic",
-  "description": "Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI.",
+  "description": "Mapa interativo de GTA 6 em português: encontre colecionáveis, compartilhe locais de Leonida e acompanhe seus troféus e seu progresso.",
   "lang": "pt-BR",
   "dir": "ltr",
   "start_url": "./",

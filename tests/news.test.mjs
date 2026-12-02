@@ -1,4 +1,4 @@
-// Notícias: Rockstar's own posts about GTA VI, from assets/news.js, at /news.
+// Notícias: Rockstar's own posts about GTA 6, from assets/news.js, at /news.
 
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";

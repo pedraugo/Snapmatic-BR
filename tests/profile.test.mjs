@@ -275,7 +275,7 @@ test("the profile link carries name, console and every count as JSON in ?data=",
   assert.equal(shared.sendTo, "https://wa.me/");
   assert.equal(
     shared.message,
-    `Veja o progresso de Lucia em GTA VI no Snapmatic\n\n${shared.shown}`,
+    `Veja o progresso de Lucia em GTA 6 no Snapmatic\n\n${shared.shown}`,
   );
   assert.deepEqual(data, {
     name: "Lucia",

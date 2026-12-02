@@ -9,6 +9,7 @@
 #   src/tiles/                 ->  dist/tiles/   (symlink, the deploy follows it)
 #   public/                    ->  dist/public/  (without the .psd source)
 #   index.html, once per view  ->  dist/share.html, trophies.html, profile.html (scripts/pages.mjs)
+#   src/sitemap.xml            ->  dist/sitemap.xml, each address with its <lastmod>
 #
 # Nothing else in the repository is published: tests/ and scripts/ stay out of dist/.
 #
@@ -44,6 +45,17 @@ ln -s "$ROOT/src/tiles" "$DIST/tiles"
 for file in index.html manifest.json; do
   sed 's#\.\./public/#public/#g' "$ROOT/src/$file" > "$DIST/$file"
 done
+
+# The sitemap tells search engines when each page last changed. Every page is the same app, so all
+# of them change with any deploy: the date is the last commit's, which is what gets published, or
+# today's where there is no repository to ask.
+LASTMOD=$(git -C "$ROOT" log -1 --format=%cs 2>/dev/null || true)
+LASTMOD=${LASTMOD:-$(date -u +%Y-%m-%d)}
+
+awk -v date="$LASTMOD" '
+  { print }
+  /<loc>/ { print "    <lastmod>" date "</lastmod>" }
+' "$ROOT/src/sitemap.xml" > "$DIST/sitemap.xml"
 
 # Cache busting. GitHub Pages serves every file with a 10-minute cache that cannot be changed, so a
 # visitor could get the new page with last deploy's styles or scripts. Each stylesheet and script

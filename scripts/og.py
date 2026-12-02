@@ -524,8 +524,8 @@ def main():
         pin=PIN_SIZE,
         icons=ICONS,
         logo=(ROOT / "public" / "logo.png").as_uri(),
-        # "GTA VI" is kept on one line.
-        description=html.escape(page_info["description"].rstrip(".")).replace("GTA VI", "GTA&nbsp;VI"),
+        # "GTA 6" is kept on one line.
+        description=html.escape(page_info["description"].rstrip(".")).replace("GTA 6", "GTA&nbsp;6"),
         page=label,
         tiles=tiles_html(),
         # Only the map's card shows the items' pins and their legend. The trophies' shows the grades;

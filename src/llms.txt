@@ -1,10 +1,12 @@
 # Snapmatic
 
-> Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI.
+> Mapa interativo de GTA 6 em português: encontre colecionáveis, compartilhe locais de Leonida e acompanhe seus troféus e seu progresso.
 
-Mapa interativo do Grand Theft Auto VI feito por fãs, em português do Brasil. Mostra o mapa do jogo com camadas de pins para colecionáveis (cartas, pontos de meditação, revistas, livros e quadrinhos, descobertas subaquáticas, tesouros de Kenton, animais e pontos de caça, rampas de salto, meteoritos, flamingos de cocaína) e deixa o jogador marcar o que já encontrou e os troféus que já ganhou, com o progresso salvo no próprio navegador.
+O Snapmatic BR é um mapa interativo de GTA 6 feito por fãs, em português do Brasil. Mostra Leonida com camadas de colecionáveis: cartas, pontos de meditação, revistas, descobertas subaquáticas, tesouros de Kenton, animais, rampas de salto, meteoritos e flamingos de cocaína. Marque o que já encontrou, acompanhe os 55 troféus, compartilhe locais por link e leia as notas de atualização da Rockstar em português.
 
-Projeto não oficial, sem vínculo com a Rockstar Games nem com a Take-Two Interactive. Grand Theft Auto, seus nomes, marcas e imagens pertencem aos respectivos donos.
+Não precisa de login.
+
+Projeto não oficial. Grand Theft Auto, seus nomes, marcas e imagens pertencem aos respectivos donos.
 
 O site é estático e tem uma única página. Não há conta, login nem servidor: o progresso de cada jogador fica no `localStorage` do navegador dele.
 
@@ -25,7 +27,7 @@ Cada camada é um arquivo JavaScript que define uma lista de objetos `{ name, la
 - [Rampas de salto](https://snapmatic.com.br/assets/ramps.js): posições das rampas dos saltos de acrobacia (stunt jumps), na constante `RAMPS`.
 - [Meteoritos](https://snapmatic.com.br/assets/meteorites.js): posições dos fragmentos de meteorito, na constante `METEORITES`.
 - [Flamingos de cocaína](https://snapmatic.com.br/assets/flamingos.js): posições dos flamingos de cocaína, na constante `FLAMINGOS`.
-- [Notas de atualização](https://snapmatic.com.br/assets/news.js): resumos em português das notas de atualização oficiais da Rockstar para GTA VI, na constante `NEWS`.
+- [Notas de atualização](https://snapmatic.com.br/assets/news.js): resumos em português das notas de atualização oficiais da Rockstar para GTA 6, na constante `NEWS`.
 - [Regiões](https://snapmatic.com.br/assets/regions.js): nomes de condados, cidades e bairros com a posição no mapa, na constante `REGIONS`.
 
 A lista de troféus fica em outro arquivo, sem posições:

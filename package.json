@@ -1,6 +1,7 @@
 {
   "name": "snapmatic",
   "version": "1.1",
+  "description": "Mapa interativo de GTA 6 em português: encontre colecionáveis, compartilhe locais de Leonida e acompanhe seus troféus e seu progresso.",
   "private": true,
   "scripts": {
     "format": "prettier --write .",

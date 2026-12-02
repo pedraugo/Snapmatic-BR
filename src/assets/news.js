@@ -1,4 +1,4 @@
-// Rockstar Games' official GTA VI patch notes (title update notes), newest first. Each entry is
+// Rockstar Games' official GTA 6 patch notes (title update notes), newest first. Each entry is
 // summarised here in Portuguese; `url` is the official Rockstar Support article. That site turns
 // away automated readers, so the summaries were taken from outlets that reproduce the notes in full
 // (GTA Fits, GTA6Track, ConsolePulse), checked against one another. Updates Rockstar shipped

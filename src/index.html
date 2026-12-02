@@ -11,10 +11,16 @@
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
-    <title>Snapmatic.com.br</title>
+    <title>Mapa interativo de GTA 6: colecionáveis e troféus · Snapmatic BR</title>
     <meta
       name="description"
-      content="Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI."
+      content="Mapa interativo de GTA 6 em português: encontre colecionáveis, compartilhe locais de Leonida e acompanhe seus troféus e seu progresso."
+    />
+    <!-- Google passes over this tag; Bing, Yandex and smaller engines still read it. The terms are
+         the ones the page is about, as people type them. -->
+    <meta
+      name="keywords"
+      content="GTA 6, mapa GTA 6, mapa interativo GTA 6, mapa de Leonida, Grand Theft Auto VI, colecionáveis GTA 6, localização dos colecionáveis GTA 6, cartas colecionáveis GTA 6, troféus GTA 6, platina GTA 6, rampas de salto GTA 6, meteoritos GTA 6, flamingos de cocaína, tesouros de Kenton, pontos de meditação, notas de atualização GTA 6, Vice City, Snapmatic BR"
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="color-scheme" content="light dark" />
@@ -42,10 +48,13 @@
     <meta property="og:site_name" content="Snapmatic" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:url" content="https://snapmatic.com.br/" />
-    <meta property="og:title" content="Snapmatic.com.br" />
+    <meta
+      property="og:title"
+      content="Mapa interativo de GTA 6: colecionáveis e troféus · Snapmatic BR"
+    />
     <meta
       property="og:description"
-      content="Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI."
+      content="Mapa interativo de GTA 6 em português: encontre colecionáveis, compartilhe locais de Leonida e acompanhe seus troféus e seu progresso."
     />
     <meta property="og:image" content="https://snapmatic.com.br/public/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -53,20 +62,23 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI."
+      content="Mapa interativo de GTA 6 em português: encontre colecionáveis, compartilhe locais de Leonida e acompanhe seus troféus e seu progresso."
     />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Snapmatic.com.br" />
+    <meta
+      name="twitter:title"
+      content="Mapa interativo de GTA 6: colecionáveis e troféus · Snapmatic BR"
+    />
     <meta
       name="twitter:description"
-      content="Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI."
+      content="Mapa interativo de GTA 6 em português: encontre colecionáveis, compartilhe locais de Leonida e acompanhe seus troféus e seu progresso."
     />
     <meta name="twitter:image" content="https://snapmatic.com.br/public/og.jpg" />
     <meta
       name="twitter:image:alt"
-      content="Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI."
+      content="Mapa interativo de GTA 6 em português: encontre colecionáveis, compartilhe locais de Leonida e acompanhe seus troféus e seu progresso."
     />
 
     <script type="application/ld+json">
@@ -74,9 +86,9 @@
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": "Snapmatic",
-        "alternateName": "Snapmatic GTA VI",
+        "alternateName": "Snapmatic GTA 6",
         "url": "https://snapmatic.com.br/",
-        "description": "Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI.",
+        "description": "Mapa interativo de GTA 6 em português: encontre colecionáveis, compartilhe locais de Leonida e acompanhe seus troféus e seu progresso.",
         "inLanguage": "pt-BR",
         "image": "https://snapmatic.com.br/public/og.jpg",
         "about": {
@@ -121,7 +133,9 @@
     <link rel="stylesheet" href="../public/style.css" />
   </head>
   <body>
-    <h1 class="visually-hidden">Snapmatic.com.br</h1>
+    <!-- The page's one h1, read by screen readers and search engines. scripts/pages.mjs gives each
+         view's page its own, from pages.json. -->
+    <h1 class="visually-hidden">Snapmatic BR: mapa interativo de GTA 6</h1>
     <!-- The dark theme's map: a tone curve for the tiles, which style.css names in --map-filter.
          Streets and buildings are both light greys in the tiles, so a plain dimming fuses them.
          The curve keeps the lightest greys, the streets, light, and drops the greys just under
@@ -136,367 +150,386 @@
       </filter>
     </svg>
     <noscript>
-      <p class="noscript">O Snapmatic.com.br precisa de JavaScript para funcionar.</p>
+      <p class="noscript">O Snapmatic BR precisa de JavaScript para funcionar.</p>
     </noscript>
 
-    <!-- The pin is shown on Compartilhar alone. It stands still in the middle of the map, which
+    <!-- The view on screen: the map, or the page shown in its place. -->
+    <main class="main">
+      <!-- The pin is shown on Compartilhar alone. It stands still in the middle of the map, which
          moves under it: its tip is on the place the address names. -->
-    <div id="map">
-      <i class="share-pin ph-fill ph-map-pin" aria-hidden="true" hidden></i>
-    </div>
+      <div id="map">
+        <i class="share-pin ph-fill ph-map-pin" aria-hidden="true" hidden></i>
+      </div>
 
-    <!-- Shown on Compartilhar alone, across the top of the map: the link to the place under the
+      <!-- Shown on Compartilhar alone, across the top of the map: the link to the place under the
          pin, a button that copies it and one that sends it by WhatsApp. script.js keeps the link
          and the message up to date as the map moves. -->
-    <div class="share" role="region" aria-labelledby="share-title" hidden>
-      <p class="share__title" id="share-title">Compartilhe sua localização</p>
-      <div class="share__bar">
-        <input
-          class="share__link"
-          id="share-link"
-          type="text"
-          readonly
-          aria-label="Link desta localização"
-        />
-        <button type="button" class="share__copy" id="share-copy">Copiar</button>
-        <a
-          class="share__send"
-          id="share-send"
-          target="_blank"
-          rel="noopener"
-          aria-label="Enviar pelo WhatsApp"
-        >
-          <i class="ph ph-share-network" aria-hidden="true"></i>
-        </a>
-      </div>
-      <!-- The address of the place under the pin, from assets/map.js, shown only where one is known:
+      <div class="share" role="region" aria-labelledby="share-title" hidden>
+        <h2 class="share__title" id="share-title">Compartilhe sua localização</h2>
+        <div class="share__bar">
+          <input
+            class="share__link"
+            id="share-link"
+            type="text"
+            readonly
+            aria-label="Link desta localização"
+          />
+          <button type="button" class="share__copy" id="share-copy">Copiar</button>
+          <a
+            class="share__send"
+            id="share-send"
+            target="_blank"
+            rel="noopener"
+            aria-label="Enviar pelo WhatsApp"
+          >
+            <i class="ph ph-share-network" aria-hidden="true"></i>
+          </a>
+        </div>
+        <!-- The address of the place under the pin, from assets/map.js, shown only where one is known:
            the landmark there, its street and its district. The data is gtadb.org's, credited
            beside it as its CC BY 4.0 licence asks. -->
-      <p class="share__address" id="share-address" hidden>
-        <i class="ph ph-map-pin" aria-hidden="true"></i>
-        <span class="share__address-text" id="share-address-text"></span>
-        <a
-          class="share__credit"
-          href="https://map.gtadb.org"
-          target="_blank"
-          rel="noopener"
-          title="Endereços: GTA VI Landmarks Data, gtadb.org, CC BY 4.0"
-          >gtadb.org</a
-        >
-      </p>
-    </div>
+        <p class="share__address" id="share-address" hidden>
+          <i class="ph ph-map-pin" aria-hidden="true"></i>
+          <span class="share__address-text" id="share-address-text"></span>
+          <a
+            class="share__credit"
+            href="https://map.gtadb.org"
+            target="_blank"
+            rel="noopener"
+            title="Endereços: GTA VI Landmarks Data, gtadb.org, CC BY 4.0"
+            >gtadb.org</a
+          >
+        </p>
+      </div>
 
-    <nav class="toolbar" aria-label="Controles do mapa">
-      <button
-        type="button"
-        class="toolbar__button"
-        data-action="zoom-in"
-        data-tooltip="Ampliar"
-        aria-label="Ampliar"
-      >
-        <i class="ph ph-magnifying-glass-plus" aria-hidden="true"></i>
-      </button>
-      <button
-        type="button"
-        class="toolbar__button"
-        data-action="zoom-out"
-        data-tooltip="Reduzir"
-        aria-label="Reduzir"
-      >
-        <i class="ph ph-magnifying-glass-minus" aria-hidden="true"></i>
-      </button>
-      <button
-        type="button"
-        class="toolbar__button"
-        data-action="fit"
-        data-tooltip="Ajustar"
-        aria-label="Ajustar"
-      >
-        <i class="ph ph-frame-corners" aria-hidden="true"></i>
-      </button>
-      <!-- Shows the theme a press switches to: the moon while the page is light, the sun while it
+      <div class="toolbar" role="group" aria-label="Controles do mapa">
+        <button
+          type="button"
+          class="toolbar__button"
+          data-action="zoom-in"
+          data-tooltip="Ampliar"
+          aria-label="Ampliar"
+        >
+          <i class="ph ph-magnifying-glass-plus" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="toolbar__button"
+          data-action="zoom-out"
+          data-tooltip="Reduzir"
+          aria-label="Reduzir"
+        >
+          <i class="ph ph-magnifying-glass-minus" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="toolbar__button"
+          data-action="fit"
+          data-tooltip="Ajustar"
+          aria-label="Ajustar"
+        >
+          <i class="ph ph-frame-corners" aria-hidden="true"></i>
+        </button>
+        <!-- Shows the theme a press switches to: the moon while the page is light, the sun while it
            is dark. script.js sets the icon and the label to match the theme on screen. -->
-      <button
-        type="button"
-        class="toolbar__button"
-        data-action="theme"
-        data-tooltip="Tema escuro"
-        aria-label="Tema escuro"
-      >
-        <i class="ph ph-moon" aria-hidden="true"></i>
-      </button>
+        <button
+          type="button"
+          class="toolbar__button"
+          data-action="theme"
+          data-tooltip="Tema escuro"
+          aria-label="Tema escuro"
+        >
+          <i class="ph ph-moon" aria-hidden="true"></i>
+        </button>
 
-      <span class="toolbar__divider" aria-hidden="true"></span>
+        <span class="toolbar__divider" aria-hidden="true"></span>
 
-      <div class="toolbar__layers">
-        <!-- aria-pressed is the state of each layer on a first visit: "true" shows its pins on load.
+        <div class="toolbar__layers">
+          <!-- aria-pressed is the state of each layer on a first visit: "true" shows its pins on load.
              After that, script.js opens the layers the visitor left switched on. -->
-        <button
-          type="button"
-          class="toolbar__button"
-          data-layer="cards"
-          data-tooltip="Cartas colecionáveis"
-          aria-label="Cartas colecionáveis"
-          aria-pressed="true"
-        >
-          <i class="ph ph-cards" aria-hidden="true"></i>
-        </button>
-        <button
-          type="button"
-          class="toolbar__button"
-          data-layer="meditation"
-          data-tooltip="Pontos de meditação"
-          aria-label="Pontos de meditação"
-          aria-pressed="false"
-        >
-          <i class="ph ph-barbell" aria-hidden="true"></i>
-        </button>
-        <button
-          type="button"
-          class="toolbar__button"
-          data-layer="magazines"
-          data-tooltip="Revistas, livros e quadrinhos"
-          aria-label="Revistas, livros e quadrinhos"
-          aria-pressed="false"
-        >
-          <i class="ph ph-book-bookmark" aria-hidden="true"></i>
-        </button>
-        <button
-          type="button"
-          class="toolbar__button"
-          data-layer="underwater"
-          data-tooltip="Descobertas subaquáticas"
-          aria-label="Descobertas subaquáticas"
-          aria-pressed="false"
-        >
-          <i class="ph ph-treasure-chest" aria-hidden="true"></i>
-        </button>
-        <button
-          type="button"
-          class="toolbar__button"
-          data-layer="treasures"
-          data-tooltip="Tesouros de Kenton"
-          aria-label="Tesouros de Kenton"
-          aria-pressed="false"
-        >
-          <i class="ph ph-anchor" aria-hidden="true"></i>
-        </button>
-        <button
-          type="button"
-          class="toolbar__button"
-          data-layer="animals"
-          data-tooltip="Animais e pontos de caça"
-          aria-label="Animais e pontos de caça"
-          aria-pressed="false"
-        >
-          <i class="ph ph-paw-print" aria-hidden="true"></i>
-        </button>
-        <button
-          type="button"
-          class="toolbar__button"
-          data-layer="ramps"
-          data-tooltip="Rampas de salto"
-          aria-label="Rampas de salto"
-          aria-pressed="false"
-        >
-          <i class="ph ph-barricade" aria-hidden="true"></i>
-        </button>
-        <button
-          type="button"
-          class="toolbar__button"
-          data-layer="meteorites"
-          data-tooltip="Meteoritos"
-          aria-label="Meteoritos"
-          aria-pressed="false"
-        >
-          <i class="ph ph-meteor" aria-hidden="true"></i>
-        </button>
-        <button
-          type="button"
-          class="toolbar__button"
-          data-layer="flamingos"
-          data-tooltip="Flamingos de cocaína"
-          aria-label="Flamingos de cocaína"
-          aria-pressed="false"
-        >
-          <i class="ph ph-pill" aria-hidden="true"></i>
-        </button>
-      </div>
-    </nav>
-
-    <!-- The pages the navbar shows in place of the map, one at a time. script.js fills them. -->
-    <section class="page" id="news" aria-labelledby="news-title" hidden>
-      <div class="page__panel">
-        <h2 class="page__title" id="news-title">Notícias</h2>
-        <!-- Filled from assets/news.js the first time the page opens: Rockstar's patch notes for
-             GTA VI, newest first, each with a link to the original. -->
-        <ol class="news-list" id="news-list"></ol>
-        <p class="page__hint">
-          Resumos em português das notas de atualização oficiais da Rockstar Games para GTA VI. Cada
-          uma tem o link para as notas completas no suporte da Rockstar.
-        </p>
-      </div>
-    </section>
-
-    <section class="page" id="trophies" aria-labelledby="trophies-title" hidden>
-      <div class="page__panel">
-        <div class="page__header">
-          <h2 class="page__title" id="trophies-title">Troféus</h2>
-          <!-- The console keeps some trophies secret until they are earned, and so does this page
-               until this button is pressed: script.js swaps its icon and label. -->
-          <button type="button" class="page__action" id="trophies-reveal">
-            <i class="ph ph-eye" aria-hidden="true"></i>
-            <span>Mostrar ocultos</span>
+          <button
+            type="button"
+            class="toolbar__button"
+            data-layer="cards"
+            data-tooltip="Cartas colecionáveis"
+            aria-label="Cartas colecionáveis"
+            aria-pressed="true"
+          >
+            <i class="ph ph-cards" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            class="toolbar__button"
+            data-layer="meditation"
+            data-tooltip="Pontos de meditação"
+            aria-label="Pontos de meditação"
+            aria-pressed="false"
+          >
+            <i class="ph ph-barbell" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            class="toolbar__button"
+            data-layer="magazines"
+            data-tooltip="Revistas, livros e quadrinhos"
+            aria-label="Revistas, livros e quadrinhos"
+            aria-pressed="false"
+          >
+            <i class="ph ph-book-bookmark" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            class="toolbar__button"
+            data-layer="underwater"
+            data-tooltip="Descobertas subaquáticas"
+            aria-label="Descobertas subaquáticas"
+            aria-pressed="false"
+          >
+            <i class="ph ph-treasure-chest" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            class="toolbar__button"
+            data-layer="treasures"
+            data-tooltip="Tesouros de Kenton"
+            aria-label="Tesouros de Kenton"
+            aria-pressed="false"
+          >
+            <i class="ph ph-anchor" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            class="toolbar__button"
+            data-layer="animals"
+            data-tooltip="Animais e pontos de caça"
+            aria-label="Animais e pontos de caça"
+            aria-pressed="false"
+          >
+            <i class="ph ph-paw-print" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            class="toolbar__button"
+            data-layer="ramps"
+            data-tooltip="Rampas de salto"
+            aria-label="Rampas de salto"
+            aria-pressed="false"
+          >
+            <i class="ph ph-barricade" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            class="toolbar__button"
+            data-layer="meteorites"
+            data-tooltip="Meteoritos"
+            aria-label="Meteoritos"
+            aria-pressed="false"
+          >
+            <i class="ph ph-meteor" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            class="toolbar__button"
+            data-layer="flamingos"
+            data-tooltip="Flamingos de cocaína"
+            aria-label="Flamingos de cocaína"
+            aria-pressed="false"
+          >
+            <i class="ph ph-pill" aria-hidden="true"></i>
           </button>
         </div>
-        <!-- Both filled from assets/trophies.js the first time the page opens. Each row of the list
-             is a button that marks its trophy as earned. -->
-        <p class="trophy-summary" id="trophies-summary"></p>
-        <ul class="trophy-list" id="trophies-list"></ul>
-        <p class="page__hint">
-          Clique em um troféu para marcá-lo como ganho: ele entra no progresso do perfil. Os troféus
-          ocultos do console ficam escondidos até você usar Mostrar ocultos. Lista de lançamento do
-          PS5.
-        </p>
       </div>
-    </section>
 
-    <section class="page" id="profile" aria-labelledby="profile-title" hidden>
-      <div class="page__panel">
-        <h2 class="page__title" id="profile-title">Perfil</h2>
-        <!-- Shown instead of the visitor's own controls when the address carries someone else's
-             profile, /profile?data=…: whose it is, and the way back to the visitor's own. -->
-        <div class="shared-profile" id="shared-profile" hidden>
-          <i class="ph ph-eye" aria-hidden="true"></i>
-          <div class="shared-profile__text">
-            <strong class="shared-profile__title">Perfil compartilhado</strong>
-            <span class="shared-profile__who"></span>
-          </div>
-          <button type="button" class="shared-profile__back" id="shared-profile-back">
-            Ver meu perfil
-          </button>
-        </div>
-        <!-- The visitor's own name and console, kept in this browser by script.js like the
-             progress. -->
-        <div class="own-profile" id="own-profile">
-          <label class="field">
-            <span class="field__label">Nome do perfil</span>
-            <input
-              class="field__input"
-              id="profile-name"
-              type="text"
-              maxlength="32"
-              placeholder="Seu nome"
-              autocomplete="nickname"
-              spellcheck="false"
-            />
-          </label>
-          <label class="field">
-            <span class="field__label">Console</span>
-            <select class="field__input field__select" id="profile-console">
-              <option value="">Não informado</option>
-              <option value="ps">PlayStation</option>
-              <option value="xbox">Xbox</option>
-            </select>
-          </label>
-        </div>
-        <!-- The whole game at a glance, pins and trophies together. The dial is half a ring, each
-             arc 100 units long: script.js sets how many of them are filled, and the numbers. -->
-        <div
-          class="gauge"
-          id="profile-gauge"
-          role="progressbar"
-          aria-label="Progresso total"
-          aria-valuemin="0"
-        >
-          <svg class="gauge__dial" viewBox="0 0 200 100" aria-hidden="true">
-            <defs>
-              <linearGradient id="gauge-gradient" gradientUnits="userSpaceOnUse" x1="0" x2="200">
-                <stop offset="0" style="stop-color: var(--accent-1)" />
-                <stop offset="0.333" style="stop-color: var(--accent-2)" />
-                <stop offset="0.667" style="stop-color: var(--accent-3)" />
-                <stop offset="1" style="stop-color: var(--accent-4)" />
-              </linearGradient>
-            </defs>
-            <path class="gauge__track" d="M 6 100 A 94 94 0 0 1 194 100" />
-            <path
-              class="gauge__value"
-              d="M 6 100 A 94 94 0 0 1 194 100"
-              pathLength="100"
-              stroke="url(#gauge-gradient)"
-              stroke-dasharray="0 100"
-            />
-          </svg>
-          <span class="gauge__percent"></span>
-          <span class="gauge__label">Progresso total</span>
-          <span class="gauge__count"></span>
-        </div>
-        <!-- Filled each time the page opens. -->
-        <ul class="progress-list" id="profile-progress"></ul>
-        <!-- Sharing the profile, at the foot of the page: the link, a button that copies it and one
-             that sends it by WhatsApp. All three wait for a name. script.js keeps the link up to
-             date and hides the block on someone else's profile. -->
-        <div class="field profile-share" id="profile-share">
-          <span class="field__label">Compartilhar perfil</span>
-          <div class="link-box">
-            <input
-              class="link-box__input"
-              id="profile-link"
-              type="text"
-              readonly
-              placeholder="Preencha o nome para gerar o link"
-              aria-label="Link do seu perfil"
-            />
-            <button type="button" class="link-box__copy" id="profile-copy" disabled>Copiar</button>
-            <a
-              class="link-box__send"
-              id="profile-send"
-              target="_blank"
-              rel="noopener"
-              aria-label="Enviar pelo WhatsApp"
-              aria-disabled="true"
-            >
-              <i class="ph ph-share-network" aria-hidden="true"></i>
-            </a>
-          </div>
-          <p class="field__note" id="profile-share-note">
-            O nome é obrigatório para compartilhar o perfil.
+      <!-- The pages the navbar shows in place of the map, one at a time. script.js fills them. -->
+      <section class="page" id="news" aria-labelledby="news-title" hidden>
+        <div class="page__panel">
+          <h2 class="page__title" id="news-title">Notícias</h2>
+          <!-- Filled from assets/news.js the first time the page opens: Rockstar's patch notes for
+             GTA 6, newest first, each with a link to the original. -->
+          <ol class="news-list" id="news-list"></ol>
+          <p class="page__hint">
+            Resumos em português das notas de atualização oficiais da Rockstar Games para GTA 6.
+            Cada uma tem o link para as notas completas no suporte da Rockstar.
           </p>
         </div>
-        <p class="page__hint" id="profile-hint">
-          Clique em um pin no mapa para marcá-lo como encontrado, ou em um troféu para marcá-lo como
-          ganho. O progresso fica salvo neste navegador.
-        </p>
-        <footer class="page__footer">
-          Desenvolvido por
-          <a href="https://github.com/pedraugo" target="_blank" rel="noopener">Pedraugo</a>
-        </footer>
-      </div>
-    </section>
+      </section>
 
-    <!-- Each button is a view, named in data-view and listed in script.js: aria-current marks the
-         one on screen. -->
+      <section class="page" id="trophies" aria-labelledby="trophies-title" hidden>
+        <div class="page__panel">
+          <div class="page__header">
+            <h2 class="page__title" id="trophies-title">Troféus</h2>
+            <!-- The console keeps some trophies secret until they are earned, and so does this page
+               until this button is pressed: script.js swaps its icon and label. -->
+            <button type="button" class="page__action" id="trophies-reveal">
+              <i class="ph ph-eye" aria-hidden="true"></i>
+              <span>Mostrar ocultos</span>
+            </button>
+          </div>
+          <!-- Both filled from assets/trophies.js the first time the page opens. Each row of the list
+             is a button that marks its trophy as earned. -->
+          <p class="trophy-summary" id="trophies-summary"></p>
+          <ul class="trophy-list" id="trophies-list"></ul>
+          <p class="page__hint">
+            Clique em um troféu para marcá-lo como ganho: ele entra no progresso do perfil. Os
+            troféus ocultos do console ficam escondidos até você usar Mostrar ocultos. Lista de
+            lançamento do PS5.
+          </p>
+        </div>
+      </section>
+
+      <section class="page" id="profile" aria-labelledby="profile-title" hidden>
+        <div class="page__panel">
+          <h2 class="page__title" id="profile-title">Perfil</h2>
+          <!-- Shown instead of the visitor's own controls when the address carries someone else's
+             profile, /profile?data=…: whose it is, and the way back to the visitor's own. -->
+          <div class="shared-profile" id="shared-profile" hidden>
+            <i class="ph ph-eye" aria-hidden="true"></i>
+            <div class="shared-profile__text">
+              <strong class="shared-profile__title">Perfil compartilhado</strong>
+              <span class="shared-profile__who"></span>
+            </div>
+            <button type="button" class="shared-profile__back" id="shared-profile-back">
+              Ver meu perfil
+            </button>
+          </div>
+          <!-- The visitor's own name and console, kept in this browser by script.js like the
+             progress. -->
+          <div class="own-profile" id="own-profile">
+            <label class="field">
+              <span class="field__label">Nome do perfil</span>
+              <input
+                class="field__input"
+                id="profile-name"
+                type="text"
+                maxlength="32"
+                placeholder="Seu nome"
+                autocomplete="nickname"
+                spellcheck="false"
+              />
+            </label>
+            <label class="field">
+              <span class="field__label">Console</span>
+              <select class="field__input field__select" id="profile-console">
+                <option value="">Não informado</option>
+                <option value="ps">PlayStation</option>
+                <option value="xbox">Xbox</option>
+              </select>
+            </label>
+          </div>
+          <!-- The whole game at a glance, pins and trophies together. The dial is half a ring, each
+             arc 100 units long: script.js sets how many of them are filled, and the numbers. -->
+          <div
+            class="gauge"
+            id="profile-gauge"
+            role="progressbar"
+            aria-label="Progresso total"
+            aria-valuemin="0"
+          >
+            <svg class="gauge__dial" viewBox="0 0 200 100" aria-hidden="true">
+              <defs>
+                <linearGradient id="gauge-gradient" gradientUnits="userSpaceOnUse" x1="0" x2="200">
+                  <stop offset="0" style="stop-color: var(--accent-1)" />
+                  <stop offset="0.333" style="stop-color: var(--accent-2)" />
+                  <stop offset="0.667" style="stop-color: var(--accent-3)" />
+                  <stop offset="1" style="stop-color: var(--accent-4)" />
+                </linearGradient>
+              </defs>
+              <path class="gauge__track" d="M 6 100 A 94 94 0 0 1 194 100" />
+              <path
+                class="gauge__value"
+                d="M 6 100 A 94 94 0 0 1 194 100"
+                pathLength="100"
+                stroke="url(#gauge-gradient)"
+                stroke-dasharray="0 100"
+              />
+            </svg>
+            <span class="gauge__percent"></span>
+            <span class="gauge__label">Progresso total</span>
+            <span class="gauge__count"></span>
+          </div>
+          <!-- Filled each time the page opens. -->
+          <ul class="progress-list" id="profile-progress"></ul>
+          <!-- Sharing the profile, at the foot of the page: the link, a button that copies it and one
+             that sends it by WhatsApp. All three wait for a name. script.js keeps the link up to
+             date and hides the block on someone else's profile. -->
+          <div class="field profile-share" id="profile-share">
+            <span class="field__label">Compartilhar perfil</span>
+            <div class="link-box">
+              <input
+                class="link-box__input"
+                id="profile-link"
+                type="text"
+                readonly
+                placeholder="Preencha o nome para gerar o link"
+                aria-label="Link do seu perfil"
+              />
+              <button type="button" class="link-box__copy" id="profile-copy" disabled>
+                Copiar
+              </button>
+              <a
+                class="link-box__send"
+                id="profile-send"
+                target="_blank"
+                rel="noopener"
+                aria-label="Enviar pelo WhatsApp"
+                aria-disabled="true"
+              >
+                <i class="ph ph-share-network" aria-hidden="true"></i>
+              </a>
+            </div>
+            <p class="field__note" id="profile-share-note">
+              O nome é obrigatório para compartilhar o perfil.
+            </p>
+          </div>
+          <p class="page__hint" id="profile-hint">
+            Clique em um pin no mapa para marcá-lo como encontrado, ou em um troféu para marcá-lo
+            como ganho. O progresso fica salvo neste navegador.
+          </p>
+          <footer class="page__footer">
+            Desenvolvido por
+            <a href="https://github.com/pedraugo" target="_blank" rel="noopener">Pedraugo</a>
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <!-- Each link is a view, named in data-view and listed in script.js: aria-current marks the
+         one on screen. They are real links to the page each view has on the server, so a search
+         engine can follow them and a visitor can open one in a new tab. script.js takes a plain
+         click for itself and swaps the view in place. -->
     <nav class="navbar" aria-label="Navegação principal">
-      <button type="button" class="navbar__button" data-view="map" aria-current="page">
-        <i class="ph ph-map-trifold" aria-hidden="true"></i>
-        <span class="navbar__label">Mapa</span>
-      </button>
-      <button type="button" class="navbar__button" data-view="share">
-        <i class="ph ph-map-pin-line" aria-hidden="true"></i>
-        <span class="navbar__label">Compartilhar</span>
-      </button>
-      <button type="button" class="navbar__button" data-view="news">
-        <i class="ph ph-newspaper" aria-hidden="true"></i>
-        <span class="navbar__label">Notícias</span>
-      </button>
-      <button type="button" class="navbar__button" data-view="trophies">
-        <i class="ph ph-trophy" aria-hidden="true"></i>
-        <span class="navbar__label">Troféus</span>
-      </button>
-      <button type="button" class="navbar__button" data-view="profile">
-        <i class="ph ph-user" aria-hidden="true"></i>
-        <span class="navbar__label">Perfil</span>
-      </button>
+      <ul class="navbar__list">
+        <li class="navbar__item">
+          <a class="navbar__button" href="./" data-view="map" aria-current="page">
+            <i class="ph ph-map-trifold" aria-hidden="true"></i>
+            <span class="navbar__label">Mapa</span>
+          </a>
+        </li>
+        <li class="navbar__item">
+          <a class="navbar__button" href="share" data-view="share">
+            <i class="ph ph-map-pin-line" aria-hidden="true"></i>
+            <span class="navbar__label">Compartilhar</span>
+          </a>
+        </li>
+        <li class="navbar__item">
+          <a class="navbar__button" href="news" data-view="news">
+            <i class="ph ph-newspaper" aria-hidden="true"></i>
+            <span class="navbar__label">Notícias</span>
+          </a>
+        </li>
+        <li class="navbar__item">
+          <a class="navbar__button" href="trophies" data-view="trophies">
+            <i class="ph ph-trophy" aria-hidden="true"></i>
+            <span class="navbar__label">Troféus</span>
+          </a>
+        </li>
+        <li class="navbar__item">
+          <a class="navbar__button" href="profile" data-view="profile">
+            <i class="ph ph-user" aria-hidden="true"></i>
+            <span class="navbar__label">Perfil</span>
+          </a>
+        </li>
+      </ul>
     </nav>
 
     <script

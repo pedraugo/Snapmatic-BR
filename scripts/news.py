@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tells whether Rockstar has put out GTA VI patch notes that src/assets/news.js does not list yet.
+"""Tells whether Rockstar has put out GTA 6 patch notes that src/assets/news.js does not list yet.
 
 Rockstar Support, where the official notes live, turns away automated readers, so the check reads
 the RSS feed of GTA6Track, one of the outlets news.js is written from, which reports each patch the

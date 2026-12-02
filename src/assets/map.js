@@ -1,4 +1,4 @@
-// Places of Leonida, for the address Compartilhar shows under its bar: the GTA VI landmarks
+// Places of Leonida, for the address Compartilhar shows under its bar: the GTA 6 landmarks
 // of gtadb.org, GTA VI Landmarks Data (CC BY 4.0), https://map.gtadb.org. Written by
 // scripts/map.py, which turns their in-game positions into this map's Leaflet coordinates;
 // do not edit by hand. `name` is left out where gtadb does not know it yet, and `street`

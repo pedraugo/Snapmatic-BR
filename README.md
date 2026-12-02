@@ -2,9 +2,15 @@
   <img src="public/logo.png" alt="Ícone do Snapmatic" width="160" />
 </p>
 
-<h1 align="center">Snapmatic.com.br</h1>
+<h1 align="center">Snapmatic BR</h1>
 
-Compartilhe localizações e salve seu progresso pelo mapa de Leonidas em GTA VI.
+Mapa interativo de GTA 6 em português: encontre colecionáveis, compartilhe locais de Leonida e acompanhe seus troféus e seu progresso.
+
+O Snapmatic BR é um mapa interativo de GTA 6 feito por fãs, em português do Brasil. Mostra Leonida com camadas de colecionáveis: cartas, pontos de meditação, revistas, descobertas subaquáticas, tesouros de Kenton, animais, rampas de salto, meteoritos e flamingos de cocaína. Marque o que já encontrou, acompanhe os 55 troféus, compartilhe locais por link e leia as notas de atualização da Rockstar em português.
+
+Não precisa de login.
+
+Projeto não oficial.
 
 ## Como funciona
 
@@ -33,7 +39,7 @@ public/
   apple-touch-icon.png  Ícone da tela inicial do iOS
 scripts/
   build.sh       Monta em dist/ o site publicado
-  pages.json     Título, descrição e imagem de compartilhamento de cada página
+  pages.json     Título, cabeçalho (h1), descrição e imagem de compartilhamento de cada página
   pages.mjs      Escreve share.html, trophies.html e profile.html em dist/, cada uma com seu preview
   og.py          Desenha a imagem de compartilhamento de cada página (precisa do Chrome)
   tiles.py       Converte os tiles PNG de src/tiles/ em JPG (precisa do sips, do macOS)
@@ -46,7 +52,7 @@ src/
   index.html     Página do mapa
   manifest.json  Nome, cores e ícones do app instalado
   robots.txt     Regras para crawlers
-  sitemap.xml    Sitemap
+  sitemap.xml    Sitemap; o build acrescenta em cada endereço o <lastmod>, a data do último commit
   llms.txt       Resumo do site para modelos de linguagem
   CNAME          Domínio do site (snapmatic.com.br)
   assets/        Imagem do mapa em arquivo único (map.jxl), posições dos pins (um .js por camada) e lista de troféus

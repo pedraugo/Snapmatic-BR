@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes src/assets/map.js, the places of Leonida whose address Compartilhar shows for its pin.
 
-The places are the GTA VI landmarks of gtadb.org, map/data/6/landmarks.json in its repository
+The places are the GTA 6 landmarks of gtadb.org, map/data/6/landmarks.json in its repository
 (https://github.com/rolux/gtadb.org), shared under CC BY 4.0. gtadb asks that its data be taken
 from the repository and not from its live site, so the file is read from GitHub, or from a clone:
 
@@ -107,7 +107,7 @@ def main():
 
     lines = ",\n".join(f"  {json.dumps(entry, ensure_ascii=False)}" for entry in places)
     args.output.write_text(
-        "// Places of Leonida, for the address Compartilhar shows under its bar: the GTA VI landmarks\n"
+        "// Places of Leonida, for the address Compartilhar shows under its bar: the GTA 6 landmarks\n"
         "// of gtadb.org, GTA VI Landmarks Data (CC BY 4.0), https://map.gtadb.org. Written by\n"
         "// scripts/map.py, which turns their in-game positions into this map's Leaflet coordinates;\n"
         "// do not edit by hand. `name` is left out where gtadb does not know it yet, and `street`\n"

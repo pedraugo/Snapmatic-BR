@@ -57,7 +57,7 @@ test("the root files are published, and the tests and scripts are not", () => {
   );
 });
 
-test("each view has a page of its own, with its own title, description and preview image", () => {
+test("each view has a page of its own, with its own title, heading, description and preview image", () => {
   const pages = JSON.parse(readFileSync(join(ROOT, "scripts/pages.json"), "utf8"));
   const tag = (html, name) =>
     html.match(new RegExp(`<meta\\s+(?:property|name)="${name}"\\s+content="([^"]*)"`))?.[1];
@@ -68,6 +68,11 @@ test("each view has a page of its own, with its own title, description and previ
     const image = `https://snapmatic.com.br/public/${page.image}`;
 
     assert.match(html, new RegExp(`<title>${page.title}</title>`), `${page.file}: title`);
+    assert.deepEqual(
+      [...html.matchAll(/<h1[^>]*>([^<]*)<\/h1>/g)].map((match) => match[1]),
+      [page.heading],
+      `${page.file}: one h1, the page's own`,
+    );
     assert.match(
       html,
       new RegExp(`<link rel="canonical" href="${url}"`),
@@ -84,11 +89,30 @@ test("each view has a page of its own, with its own title, description and previ
   }
 });
 
-test("the sitemap lists every page", () => {
+test("the sitemap lists every page, each with the date it last changed", () => {
   const pages = JSON.parse(readFileSync(join(ROOT, "scripts/pages.json"), "utf8"));
   const sitemap = readFileSync(join(DIST, "sitemap.xml"), "utf8");
 
   for (const page of Object.values(pages)) {
-    assert.match(sitemap, new RegExp(`<loc>https://snapmatic.com.br/${page.path}</loc>`));
+    assert.match(
+      sitemap,
+      new RegExp(
+        `<loc>https://snapmatic.com.br/${page.path}</loc>\\s*<lastmod>\\d{4}-\\d{2}-\\d{2}</lastmod>`,
+      ),
+    );
   }
+});
+
+test("the navbar is a list of links, one to each view's page", () => {
+  const pages = JSON.parse(readFileSync(join(ROOT, "scripts/pages.json"), "utf8"));
+  const links = [
+    ...page.matchAll(
+      /<li class="navbar__item">\s*<a class="navbar__button" href="([^"]*)" data-view="([^"]*)"/g,
+    ),
+  ].map(([, href, view]) => ({ href, view }));
+
+  assert.deepEqual(
+    links,
+    Object.entries(pages).map(([view, { path }]) => ({ href: path || "./", view })),
+  );
 });

@@ -700,7 +700,7 @@ function updateShareProfile() {
   }
 
   const link = ownProfileLink();
-  const message = `Veja o progresso de ${name} em GTA VI no Snapmatic\n\n${link}`;
+  const message = `Veja o progresso de ${name} em GTA 6 no Snapmatic\n\n${link}`;
 
   profileLink.value = link;
   profileSend.href = `https://wa.me/?text=${encodeURIComponent(message)}`;
@@ -1018,7 +1018,7 @@ function renderTrophies() {
   trophiesList.replaceChildren(...TROPHIES.map(trophyRow));
 }
 
-// News page: Rockstar's patch notes for GTA VI, NEWS from assets/news.js, newest first. Each is a
+// News page: Rockstar's patch notes for GTA 6, NEWS from assets/news.js, newest first. Each is a
 // card with its date, whether it is news or a title update, its title, a summary, its points and a
 // link to the original. Written once, the first time the page opens.
 const newsList = document.querySelector("#news-list");
@@ -1099,7 +1099,7 @@ function renderNews() {
   newsList.replaceChildren(...newest.map(newsCard));
 }
 
-// Views. The navbar swaps what fills the screen above it, one view for each of its buttons:
+// Views. The navbar swaps what fills the screen above it, one view for each of its links:
 //   map       the map with its toolbar and the pins of the layers switched on
 //   share     the map alone, with no toolbar and no pins, and a pin standing in its middle
 //   trophies  the trophies page, in place of the map
@@ -1134,7 +1134,7 @@ const isView = (view) => [...tabs].some((tab) => tab.dataset.view === view && vi
 const SITE_PATH = location.pathname.replace(/[^/]*$/, "");
 
 // The view the address asks for: its last segment, with or without .html, or an older ?page=.
-// Anything the navbar has no button for is the map.
+// Anything the navbar has no link for is the map.
 function viewFromAddress() {
   const segment = location.pathname.slice(SITE_PATH.length).replace(/\.html$/, "");
   const older = new URLSearchParams(location.search).get(PAGE_PARAM);
@@ -1372,9 +1372,21 @@ function showView(view) {
   }
 }
 
+// The navbar's cells are links to the views' own pages. A plain click swaps the view in place,
+// without loading the page again; one that asks for a new tab or window is left to the browser.
+// Opened from the disk the views have no pages to go to, so every click is taken here.
 for (const tab of tabs) {
-  tab.addEventListener("click", () => {
+  tab.addEventListener("click", (event) => {
     const view = tab.dataset.view;
+
+    if (
+      VIEWS_IN_PATH &&
+      (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+    ) {
+      return;
+    }
+
+    event.preventDefault();
 
     // Mapa clicked while it is already on screen goes back to the whole map.
     if (view === "map" && currentView === "map") {

@@ -2,7 +2,8 @@
 //
 // Link previews (WhatsApp, Facebook, X and the like) read the title, description and image from the
 // page's HTML without running its scripts, so a view that only lived at ?page= would preview as the
-// map. Here each view gets a copy of the built index.html with its own tags from pages.json:
+// map. Here each view gets a copy of the built index.html with its own tags from pages.json, and
+// its own h1, the heading search engines read:
 //
 //   dist/share.html     served by GitHub Pages at /share
 //   dist/news.html      served at /news
@@ -52,6 +53,7 @@ for (const page of Object.values(pages)) {
   let html = index;
 
   html = setTag(html, "<title>[^<]*</title>", page.title);
+  html = setTag(html, "<h1[^>]*>[^<]*</h1>", page.heading);
   html = setTag(html, '<link rel="canonical"[^>]*>', url);
   html = setTag(html, '<meta\\s+property="og:url"[^>]*>', url);
 

@@ -149,6 +149,14 @@ body {
   font-family: var(--ui-font);
 }
 
+/* The view on screen, a column of its own: the map and the pages fill it as they would the body. */
+.main {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
 /* Leaflet sets a font of its own on the map container: this puts the page's one back. */
 #map {
   flex: 1 1 0;
@@ -703,22 +711,32 @@ body {
 /* Navbar: a strip below the map, not over it, in the foreground colour. Its colour runs to the
    bottom of the screen, under the home indicator, and its cells stop short of it. */
 .navbar {
-  display: flex;
   flex: none;
   padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
   background: var(--ui-foreground);
   border-top: 2px solid var(--ui-line);
 }
 
+/* The links are a list, one cell to an item. */
+.navbar__list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navbar__item {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .navbar__button {
   position: relative;
   display: flex;
-  flex: 1 1 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 0;
   height: 56px;
   padding: 0;
   border: 0;
@@ -726,6 +744,7 @@ body {
   color: var(--ui-text-dim);
   font: 400 9px/1 var(--ui-font);
   letter-spacing: 0.08em;
+  text-decoration: none;
   text-transform: capitalize;
   cursor: pointer;
   transition:
@@ -739,11 +758,11 @@ body {
 
 /* On a phone the cells share the whole strip. On a wider screen they stop growing and gather in the middle. */
 @media (min-width: 768px) {
-  .navbar {
+  .navbar__list {
     justify-content: center;
   }
 
-  .navbar__button {
+  .navbar__item {
     max-width: 128px;
   }
 }
