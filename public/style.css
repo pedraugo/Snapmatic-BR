@@ -135,6 +135,22 @@ body {
   inset: 0;
 }
 
+/* The installed app, which has the whole screen. On an iPhone, drawn under the status bar as
+   index.html asks, Safari still measures 100% as the screen less that bar: the page stopped short
+   of the bottom by the bar's height, and the body's background showed below the navbar. 100vh is
+   the whole screen there. Wherever the two agree, as in the app installed anywhere else, nothing
+   changes; in a browser's tab 100vh can be taller than what is on screen, hence the media query. */
+@media (display-mode: standalone) {
+  html,
+  body {
+    height: max(100%, 100vh);
+  }
+
+  body {
+    bottom: auto; /* the height above decides where it ends, not the short viewport */
+  }
+}
+
 /* What the hidden attribute asks for, also on the elements given a display of their own below. */
 [hidden] {
   display: none !important;

@@ -117,6 +117,47 @@ test("installed on an iPhone the page is drawn under the status bar, with a stri
   assert.deepEqual(page.after, { height: "47px", position: "sticky", title: 47 });
 });
 
+test("the installed app is as tall as the whole screen, which 100% falls short of on an iPhone", async () => {
+  // Headless Chrome is not an installed app: the rules kept for one are read from the style sheet
+  // and then applied as they stand, to see that they leave the layout whole where 100% and 100vh
+  // agree.
+  const app = await site.visit(
+    "/",
+    async ({ wait }) => {
+      const sheet = [...document.styleSheets].find((one) =>
+        one.href?.endsWith("/public/style.css"),
+      );
+      const installed = [...sheet.cssRules].find(
+        (rule) => rule.media?.mediaText === "(display-mode: standalone)",
+      );
+      const rules = [...installed.cssRules];
+      const style = document.createElement("style");
+
+      style.textContent = rules.map((rule) => rule.cssText).join("\n");
+      document.head.append(style);
+      await wait(100);
+
+      return {
+        rules: rules.map((rule) => [rule.selectorText, rule.style.cssText]),
+        position: getComputedStyle(document.body).position,
+        body: document.body.getBoundingClientRect().height,
+        navbar: document.querySelector(".navbar").getBoundingClientRect().bottom,
+        innerHeight,
+      };
+    },
+    { width: 375 },
+  );
+
+  assert.deepEqual(app.rules, [
+    ["html, body", "height: max(100%, 100vh);"],
+    ["body", "bottom: auto;"],
+  ]);
+
+  assert.equal(app.position, "fixed");
+  assert.equal(app.body, app.innerHeight);
+  assert.equal(app.navbar, app.innerHeight);
+});
+
 test("a finger can pan the page and nothing more, so it cannot pinch or double tap to zoom", async () => {
   const touch = await site.visit("/", () => ({
     html: getComputedStyle(document.documentElement).touchAction,
