@@ -51,7 +51,8 @@ test("a visitor who switched the cards off finds them off on the next visit", as
   assert.deepEqual(await session.visit("/", readLayers), off);
 });
 
-// Runs in the page: the theme the root names, what the button offers, and the colours on screen.
+// Runs in the page: the theme the root names, what the button offers, the colours on screen and the
+// ones the status bar is given.
 function readTheme() {
   const button = document.querySelector('[data-action="theme"]');
   const root = getComputedStyle(document.documentElement);
@@ -64,6 +65,7 @@ function readTheme() {
     scheme: root.colorScheme,
     text: root.getPropertyValue("--ui-text").trim(),
     stored: localStorage.getItem("snapmatic:theme"),
+    statusBar: [...document.querySelectorAll('meta[name="theme-color"]')].map((bar) => bar.content),
   };
 }
 
@@ -81,6 +83,7 @@ test("with no theme chosen the page follows the device, and the button offers th
   assert.equal(page.label, "Tema escuro");
   assert.equal(page.tooltip, "Tema escuro");
   assert.equal(page.icon, "ph ph-moon");
+  assert.deepEqual(page.statusBar, ["#2f90b0", "#2f90b0"], "the light ocean, for a light device");
 });
 
 test("the theme button switches the theme, and the next visit opens in it", async (t) => {
@@ -97,6 +100,7 @@ test("the theme button switches the theme, and the next visit opens in it", asyn
   assert.equal(dark.label, "Tema claro");
   assert.equal(dark.icon, "ph ph-sun");
   assert.notEqual(dark.text, light.text, "the colours change with the theme");
+  assert.deepEqual(dark.statusBar, ["#003b5c", "#003b5c"], "the status bar goes dark with it");
 
   // Nothing pressed: the page comes back dark by itself.
   assert.deepEqual(await session.visit("/", readTheme), dark);
@@ -109,6 +113,7 @@ test("the theme button switches the theme, and the next visit opens in it", asyn
   assert.equal(back.label, "Tema escuro");
   assert.equal(back.icon, "ph ph-moon");
   assert.equal(back.text, light.text);
+  assert.deepEqual(back.statusBar, ["#2f90b0", "#2f90b0"]);
 });
 
 test("the theme is put back by a script ahead of the styles, before anything is drawn", async () => {
@@ -118,13 +123,14 @@ test("the theme is put back by a script ahead of the styles, before anything is 
 
     return {
       setsTheme: script.textContent.includes("dataset.theme"),
+      setsStatusBar: script.textContent.includes("theme-color"),
       aheadOfStyles: Boolean(
         script.compareDocumentPosition(styles) & Node.DOCUMENT_POSITION_FOLLOWING,
       ),
     };
   });
 
-  assert.deepEqual(head, { setsTheme: true, aheadOfStyles: true });
+  assert.deepEqual(head, { setsTheme: true, setsStatusBar: true, aheadOfStyles: true });
 });
 
 test("the dark theme dims the map's tiles and its ocean, and leaves the pins alone", async (t) => {

@@ -209,6 +209,7 @@ updateZoomButtons();
 // paint. style.css reads it from data-theme on the root.
 const THEME_STORAGE_KEY = "snapmatic:theme";
 const themeButton = document.querySelector('[data-action="theme"]');
+const statusBars = document.querySelectorAll('meta[name="theme-color"]');
 const deviceIsDark = matchMedia("(prefers-color-scheme: dark)");
 
 function loadTheme() {
@@ -229,12 +230,21 @@ function currentTheme() {
 }
 
 // The button offers the other theme: the moon while the page is light, the sun while it is dark.
+// The status bar, in the installed app and in the browsers that colour theirs, takes the colour of
+// the map's ocean in the theme on screen: index.html names one for each of the device's themes,
+// and here both are given the one on screen, so a chosen theme wins over the device's.
 function updateTheme() {
   const isDark = currentTheme() === "dark";
   const label = isDark ? "Tema claro" : "Tema escuro";
 
   if (chosenTheme) {
     document.documentElement.dataset.theme = chosenTheme;
+  }
+
+  const ocean = getComputedStyle(document.documentElement).getPropertyValue("--map-ocean").trim();
+
+  for (const bar of statusBars) {
+    bar.content = ocean;
   }
 
   themeButton.querySelector("i").className = isDark ? "ph ph-sun" : "ph ph-moon";

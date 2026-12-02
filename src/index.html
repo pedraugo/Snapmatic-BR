@@ -24,15 +24,27 @@
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#2f90b0" />
+    <!-- The colour of the status bar, and of the browser's own bars where they take one: the map's
+         ocean in each theme, --map-ocean in style.css. These two follow the device's theme; once a
+         theme is chosen, the script below and script.js give both the colour of that one. -->
+    <meta name="theme-color" content="#2f90b0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#003b5c" media="(prefers-color-scheme: dark)" />
     <!-- The theme chosen with the toolbar button, put back before anything is drawn: without this
-         the page would open in the device's theme and switch a moment later. -->
+         the page would open in the device's theme and switch a moment later. The status bar is
+         given the chosen theme's colour here too. -->
     <script>
       try {
         const theme = localStorage.getItem("snapmatic:theme");
 
         if (theme === "light" || theme === "dark") {
           document.documentElement.dataset.theme = theme;
+
+          const bars = document.querySelectorAll('meta[name="theme-color"]');
+          const chosen = [...bars].find((bar) => bar.getAttribute("media").includes(theme)).content;
+
+          for (const bar of bars) {
+            bar.content = chosen;
+          }
         }
       } catch {
         // Storage blocked: the page follows the device's theme.
