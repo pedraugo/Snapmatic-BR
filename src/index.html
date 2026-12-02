@@ -3,10 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <!-- The page is not to be zoomed: only the map zooms, by itself. Browsers that pass over
-         user-scalable, Safari on iOS among them, are held by touch-action in style.css. -->
+         user-scalable, Safari on iOS among them, are held by touch-action in style.css.
+         viewport-fit=cover lets the page reach the edges of a screen with a notch, rounded corners
+         or a home indicator, the installed app's above all: style.css then keeps the controls
+         within the safe area, through env(safe-area-inset-*). -->
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
     <title>Snapmatic.com.br</title>
     <meta

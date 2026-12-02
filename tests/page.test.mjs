@@ -26,7 +26,57 @@ test("the viewport asks the browser not to zoom the page", async () => {
     "initial-scale=1",
     "maximum-scale=1",
     "user-scalable=no",
+    "viewport-fit=cover",
   ]);
+});
+
+test("the controls keep within the safe area of a screen with a notch and a home indicator", async () => {
+  // Headless Chrome has no notch: the insets are set by hand, as env() would on such a phone.
+  const frame = await site.visit(
+    "/",
+    async ({ wait }) => {
+      const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const read = () => ({
+        toolbar: { top: box(".toolbar").top, left: box(".toolbar").left },
+        navbar: { height: box(".navbar").height, bottom: box(".navbar").bottom },
+        cell: {
+          left: box(".navbar__button").left,
+          height: box(".navbar__button").height,
+          bottom: box(".navbar__button").bottom,
+        },
+        map: box("#map").bottom,
+        innerHeight,
+      });
+
+      const before = read();
+      const root = document.documentElement.style;
+
+      root.setProperty("--safe-top", "47px");
+      root.setProperty("--safe-right", "0px");
+      root.setProperty("--safe-bottom", "34px");
+      root.setProperty("--safe-left", "44px");
+      await wait(100);
+
+      return { before, after: read() };
+    },
+    { width: 375 },
+  );
+
+  // With nothing in the way the layout is the one it always was.
+  assert.deepEqual(frame.before.toolbar, { top: 16, left: 16 });
+  assert.equal(frame.before.cell.bottom, frame.before.innerHeight);
+
+  // The toolbar moves in from the notch.
+  assert.deepEqual(frame.after.toolbar, { top: 16 + 47, left: 16 + 44 });
+
+  // The navbar still ends at the bottom of the screen, 34px taller: its cells keep their height
+  // and stop above the home indicator, and the map gives up the room.
+  assert.equal(frame.after.navbar.bottom, frame.after.innerHeight);
+  assert.equal(frame.after.navbar.height, frame.before.navbar.height + 34);
+  assert.equal(frame.after.cell.height, frame.before.cell.height);
+  assert.equal(frame.after.cell.bottom, frame.after.innerHeight - 34);
+  assert.equal(frame.after.cell.left, 44);
+  assert.equal(frame.after.map, frame.before.map - 34);
 });
 
 test("a finger can pan the page and nothing more, so it cannot pinch or double tap to zoom", async () => {

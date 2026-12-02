@@ -50,6 +50,15 @@
   /* The map's tiles as drawn, and the open ocean around them. The dark theme dims both. */
   --map-filter: none;
   --map-ocean: #2f90b0;
+
+  /* The safe area: how far in from each edge the screen is clear of the notch, the rounded corners
+     and the home indicator. The page covers the whole screen, as viewport-fit=cover in index.html
+     asks, and these keep its controls where they can be seen and pressed. They are zero on a
+     screen with nothing in the way, and in a browser that does not know them. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
 }
 
 /* Dark theme. The page follows the browser's setting, which follows the device's, until the
@@ -277,9 +286,9 @@ body {
    view, and stops growing on a wide screen. */
 .share {
   position: fixed;
-  top: 16px;
-  right: 16px;
-  left: 16px;
+  top: calc(16px + var(--safe-top));
+  right: calc(16px + var(--safe-right));
+  left: calc(16px + var(--safe-left));
   z-index: 1100; /* above every Leaflet pane and control */
   max-width: 560px;
   margin: 0 auto;
@@ -449,7 +458,8 @@ body {
   display: grid;
   place-items: center;
   margin: 0;
-  padding: 24px;
+  padding: calc(24px + var(--safe-top)) calc(24px + var(--safe-right))
+    calc(24px + var(--safe-bottom)) calc(24px + var(--safe-left));
   background: var(--ui-background);
   color: var(--ui-text);
   font: 600 16px/1.5 var(--ui-font);
@@ -474,8 +484,8 @@ body {
    they are tall, which leaves the layer list's scrollbar some room beside the icons. */
 .toolbar {
   position: fixed;
-  top: 16px;
-  left: 16px;
+  top: calc(16px + var(--safe-top));
+  left: calc(16px + var(--safe-left));
   z-index: 1100; /* above every Leaflet pane and control */
   display: flex;
   flex-direction: column;
@@ -690,10 +700,12 @@ body {
   white-space: normal;
 }
 
-/* Navbar: a strip below the map, not over it, in the foreground colour. */
+/* Navbar: a strip below the map, not over it, in the foreground colour. Its colour runs to the
+   bottom of the screen, under the home indicator, and its cells stop short of it. */
 .navbar {
   display: flex;
   flex: none;
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
   background: var(--ui-foreground);
   border-top: 2px solid var(--ui-line);
 }
@@ -946,6 +958,8 @@ body {
 .page {
   flex: 1 1 0;
   min-height: 0;
+  /* Clear of the notch, at the top and at the sides of a phone held sideways. */
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
   overflow-y: auto;
   overscroll-behavior: none; /* stops at its ends, with no elastic pull past them */
   background: var(--ui-foreground);
@@ -956,7 +970,8 @@ body {
 /* On a wider screen the content becomes a framed panel down the middle, over the background colour. */
 @media (min-width: 768px) {
   .page {
-    padding: 16px;
+    padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) 16px
+      calc(16px + var(--safe-left));
     background: var(--ui-background);
   }
 
