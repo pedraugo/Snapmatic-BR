@@ -29,6 +29,14 @@
          theme is chosen, the script below and script.js give both the colour of that one. -->
     <meta name="theme-color" content="#2f90b0" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#003b5c" media="(prefers-color-scheme: dark)" />
+    <!-- Installed on an iPhone or iPad, the page is drawn under the status bar instead of below a
+         bar of one colour: the map fills it. The clock and the icons are then white, whatever is
+         under them, so style.css lays a strip of ocean under them on the pages, which are white
+         in the light theme. iOS reads this once, as the app is added to the home screen. Android
+         has nothing like it: there the bar keeps the colour above. -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <!-- The theme chosen with the toolbar button, put back before anything is drawn: without this
          the page would open in the device's theme and switch a moment later. The status bar is
          given the chosen theme's colour here too. -->

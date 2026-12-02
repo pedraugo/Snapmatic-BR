@@ -977,8 +977,8 @@ body {
 .page {
   flex: 1 1 0;
   min-height: 0;
-  /* Clear of the notch, at the top and at the sides of a phone held sideways. */
-  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
+  /* Clear of the notch at the sides of a phone held sideways. The top is the strip's, below. */
+  padding: 0 var(--safe-right) 0 var(--safe-left);
   overflow-y: auto;
   overscroll-behavior: none; /* stops at its ends, with no elastic pull past them */
   background: var(--ui-foreground);
@@ -986,12 +986,32 @@ body {
   font-family: var(--ui-font);
 }
 
+/* Under the status bar, where the page reaches it: a strip of the map's ocean, as tall as the bar
+   and from edge to edge, which stays in place while the page scrolls under it. The app installed
+   on an iPhone is drawn under the status bar, whose clock and icons are always white there: they
+   would be lost on a white page. Anywhere else the bar is not the page's, the inset is zero and
+   so is the strip. */
+.page::before {
+  content: "";
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: block;
+  height: var(--safe-top);
+  margin: 0 calc(-1 * var(--safe-right)) 0 calc(-1 * var(--safe-left));
+  background: var(--map-ocean);
+}
+
 /* On a wider screen the content becomes a framed panel down the middle, over the background colour. */
 @media (min-width: 768px) {
   .page {
-    padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) 16px
-      calc(16px + var(--safe-left));
+    padding: 0 calc(16px + var(--safe-right)) 16px calc(16px + var(--safe-left));
     background: var(--ui-background);
+  }
+
+  /* The strip still spans the screen, and the panel keeps its distance from it. */
+  .page::before {
+    margin: 0 calc(-16px - var(--safe-right)) 16px calc(-16px - var(--safe-left));
   }
 
   .page__panel {
