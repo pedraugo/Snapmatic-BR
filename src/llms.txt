@@ -18,7 +18,7 @@ O site é estático e tem uma única página. Não há conta, login nem servidor
 
 Cada camada é um arquivo JavaScript que define uma lista de objetos `{ name, lat, lon }`.
 
-- [Cartas colecionáveis](https://snapmatic.com.br/assets/cards.js): posições das cartas, na constante `CARDS`.
+- [Cartas colecionáveis](https://snapmatic.com.br/assets/cards.js): posições das cartas, na constante `CARDS`, com o valor de cada uma na loja de penhores (`value`, em dólares do jogo) e a foto (`image`) onde algum guia os informa.
 - [Pontos de meditação](https://snapmatic.com.br/assets/meditation.js): posições dos pontos de meditação, na constante `MEDITATION`.
 - [Revistas, livros e quadrinhos](https://snapmatic.com.br/assets/magazines.js): posições desses itens, na constante `MAGAZINES`.
 - [Descobertas subaquáticas](https://snapmatic.com.br/assets/underwater.js): posições das descobertas no fundo do mar, na constante `UNDERWATER`.

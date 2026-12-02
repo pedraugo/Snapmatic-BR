@@ -364,7 +364,8 @@ function addPins(id, { pins, icon }, group) {
 // and Item obtido. A card's name reads "Series card: Name (Tier)", as "Nine1Nine card: Moon (Gold)":
 // the name goes in the title, series and tier make its category. Any other pin's category is its
 // layer. A pin may carry a description of where exactly it lies; until the data has one, the popup
-// says so.
+// says so. A card may also carry what a pawn shop pays for it and a picture of it: the popup shows
+// each where the data has it, the price under the category and the picture above the name.
 function pinParts(id, fullName) {
   const layer = document.querySelector(`[data-layer="${id}"]`).getAttribute("aria-label");
   const at = id === "cards" ? fullName.lastIndexOf(" card: ") : -1;
@@ -387,8 +388,14 @@ function pinPopup(id, pin, isFound, toggle, marker) {
   const content = document.createElement("div");
 
   content.innerHTML = `
-    <h2 class="pin-popup__title"></h2>
-    <p class="pin-popup__category"></p>
+    <div class="pin-popup__header">
+      <img class="pin-popup__image" alt="" loading="lazy" hidden />
+      <div class="pin-popup__heading">
+        <h2 class="pin-popup__title"></h2>
+        <p class="pin-popup__category"></p>
+        <p class="pin-popup__value" hidden>Vale <strong></strong> na loja de penhores</p>
+      </div>
+    </div>
     <p class="pin-popup__description"></p>
     <div class="pin-popup__actions">
       <button type="button" class="pin-popup__button" data-popup="close">Fechar</button>
@@ -403,6 +410,26 @@ function pinPopup(id, pin, isFound, toggle, marker) {
   content.querySelector(".pin-popup__category").textContent = category;
   content.querySelector(".pin-popup__description").textContent =
     pin.description || "Ainda não há uma descrição de onde fica este item.";
+
+  // The price, in the game's dollars and written as Brazil writes numbers: $4.800.
+  if (Number.isFinite(pin.value)) {
+    const value = content.querySelector(".pin-popup__value");
+
+    value.querySelector("strong").textContent = `$${pin.value.toLocaleString("pt-BR")}`;
+    value.hidden = false;
+  }
+
+  // The picture. One that does not load leaves the popup as it is without it.
+  if (pin.image) {
+    const image = content.querySelector(".pin-popup__image");
+
+    image.addEventListener("error", () => {
+      image.hidden = true;
+    });
+    image.alt = `Carta ${title}`;
+    image.src = pin.image;
+    image.hidden = false;
+  }
 
   content.querySelector('[data-popup="close"]').addEventListener("click", () => {
     marker.closePopup();

@@ -6,6 +6,7 @@
 #
 #   src/* (files, CNAME too)   ->  dist/
 #   src/assets/*.js            ->  dist/assets/
+#   src/cards/                 ->  dist/cards/   (the cards' pictures)
 #   src/tiles/                 ->  dist/tiles/   (symlink, the deploy follows it)
 #   public/                    ->  dist/public/  (without the .psd source)
 #   index.html, once per view  ->  dist/share.html, trophies.html, profile.html (scripts/pages.mjs)
@@ -30,6 +31,10 @@ for file in "$ROOT"/src/*; do
 done
 
 cp "$ROOT"/src/assets/*.js "$DIST/assets/"
+
+# The pictures cards.js names in `image`.
+mkdir "$DIST/cards"
+cp "$ROOT"/src/cards/* "$DIST/cards/"
 
 for file in "$ROOT"/public/*; do
   case "$file" in

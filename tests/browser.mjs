@@ -53,6 +53,7 @@ const TYPES = {
   ".json": "application/json",
   ".png": "image/png",
   ".txt": "text/plain; charset=utf-8",
+  ".webp": "image/webp",
   ".xml": "application/xml",
 };
 
