@@ -47,6 +47,9 @@ test("the root files are published, and the tests and scripts are not", () => {
     assert.ok(existsSync(join(DIST, file)), `${file} is in dist/`);
   }
 
+  // The cards' pictures go along, all of them.
+  assert.deepEqual(readdirSync(join(DIST, "cards")), readdirSync(join(ROOT, "src/cards")));
+
   const top = readdirSync(DIST);
 
   assert.equal(top.includes("tests"), false);

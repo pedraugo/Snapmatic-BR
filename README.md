@@ -43,6 +43,7 @@ scripts/
   pages.mjs      Escreve share.html, trophies.html e profile.html em dist/, cada uma com seu preview
   og.py          Desenha a imagem de compartilhamento de cada página (precisa do Chrome)
   tiles.py       Converte os tiles PNG de src/tiles/ em JPG (precisa do sips, do macOS)
+  cards.py       Converte as fotos JPG das cartas em src/cards/ para WebP comprimido (precisa do cwebp)
   news.py        Avisa se saíram patch notes da Rockstar que src/assets/news.js ainda não tem
   map.py         Escreve src/assets/map.js com os locais e endereços do gtadb.org (CC BY 4.0)
 tests/
@@ -56,5 +57,8 @@ src/
   llms.txt       Resumo do site para modelos de linguagem
   CNAME          Domínio do site (snapmatic.com.br)
   assets/        Imagem do mapa em arquivo único (map.jxl), posições dos pins (um .js por camada) e lista de troféus
+                 cards.js traz também o valor de cada carta na loja de penhores, onde algum guia o informa,
+                 e cita em `image` a foto de cada carta
+  cards/         Fotos das cartas em WebP (do guia do game8.co)
   tiles/         Tiles do mapa em {z}/{x}/{y}.jpg
 ```

@@ -203,7 +203,8 @@ body {
 
 /* Pin popup: Leaflet's own, opened by a click on any pin, restyled as the site's panels: square,
    in the foreground colour, with the accent line on top. It holds the item's name, its category,
-   where it lies, and the buttons Fechar and Item obtido. */
+   where it lies, and the buttons Fechar and Item obtido; for a card, also what a pawn shop pays
+   for it and a picture of it, where the data has them. */
 .pin-popup .leaflet-popup-content-wrapper {
   padding: 0;
   border-top: 2px solid transparent;
@@ -225,6 +226,36 @@ body {
   box-shadow: none;
 }
 
+/* The top of the popup: the card's picture, where it has one, and under it the name, the category
+   and the price. */
+.pin-popup__header {
+  display: flex;
+  flex-direction: column;
+}
+
+.pin-popup__heading {
+  min-width: 0;
+}
+
+/* A card stands upright, two wide by three tall, in the middle of the popup and as the largest
+   thing in it, lifted off the panel by a shadow. The size is set here, not left to the file, so
+   the popup has its final height before the picture arrives. */
+.pin-popup__image {
+  flex: none;
+  align-self: center;
+  width: 112px;
+  aspect-ratio: 2 / 3;
+  margin: 16px 0 2px;
+  background: var(--ui-line);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  object-fit: cover;
+}
+
+/* Under a picture the text is centred as the picture is. */
+.pin-popup__image:not([hidden]) + .pin-popup__heading {
+  text-align: center;
+}
+
 /* Leaflet gives every paragraph of a popup a margin of its own: the popup's parts take it back, by
    naming the popup as well. */
 .pin-popup .pin-popup__title {
@@ -243,6 +274,20 @@ body {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+/* The amount stands out; the words around it are as quiet as the category. */
+.pin-popup .pin-popup__value {
+  margin: 8px 0 0;
+  padding: 0 16px;
+  color: var(--ui-text-dim);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.pin-popup__value strong {
+  color: var(--ui-text);
+  font-weight: 700;
 }
 
 .pin-popup .pin-popup__description {
