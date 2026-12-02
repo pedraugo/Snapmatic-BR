@@ -79,7 +79,7 @@ test("the controls keep within the safe area of a screen with a notch and a home
   assert.equal(frame.after.map, frame.before.map - 34);
 });
 
-test("installed on an iPhone the page is drawn under the status bar, with a strip of the background colour under it on the pages", async () => {
+test("installed on an iPhone the page is drawn under the status bar, with a strip of the page's own colour under it on the pages", async () => {
   const page = await site.visit(
     "/trophies",
     async ({ wait }) => {
@@ -102,7 +102,7 @@ test("installed on an iPhone the page is drawn under the status bar, with a stri
 
       return {
         style: document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content,
-        background: getComputedStyle(document.body).backgroundColor,
+        background: getComputedStyle(panel).backgroundColor,
         ocean: getComputedStyle(document.querySelector(".leaflet-container")).backgroundColor,
         before,
         after: read(),
@@ -122,7 +122,7 @@ test("installed on an iPhone the page is drawn under the status bar, with a stri
   });
 
   // Under one, the strip is as tall as the bar and the page starts below it. It is the colour of
-  // the background, not of the map's ocean.
+  // the page under it, not of the map's ocean.
   assert.deepEqual(page.after, {
     height: "47px",
     position: "sticky",

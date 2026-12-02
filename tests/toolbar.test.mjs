@@ -116,31 +116,47 @@ test("the theme button switches the theme, and the next visit opens in it", asyn
   assert.deepEqual(back.statusBar, ["#2f90b0", "#2f90b0"]);
 });
 
-test("the status bar takes the background colour on the pages, and the map's ocean on the map and on Compartilhar", async (t) => {
-  // Runs in the page: the colour both status bar tags name, or null where they differ.
+test("the status bar takes the page's own colour on the pages, and the map's ocean on the map and on Compartilhar", async (t) => {
+  // Runs in the page: the colour both status bar tags name, or null where they differ, beside the
+  // colours it could be. A colour of the theme is read as the browser resolves it on an element.
   const readBar = `() => {
     const root = getComputedStyle(document.documentElement);
     const bars = [...document.querySelectorAll('meta[name="theme-color"]')].map((bar) => bar.content);
+    const resolved = (name) => {
+      const probe = document.body.appendChild(document.createElement("i"));
+
+      probe.style.background = "var(" + name + ")";
+
+      const colour = getComputedStyle(probe).backgroundColor;
+
+      probe.remove();
+
+      return colour;
+    };
 
     return {
       bar: bars.every((bar) => bar === bars[0]) ? bars[0] : null,
-      background: root.getPropertyValue("--ui-background").trim(),
+      background: resolved("--ui-background"),
+      foreground: resolved("--ui-foreground"),
       ocean: root.getPropertyValue("--map-ocean").trim(),
     };
   }`;
 
-  // Opened at each view's own address.
-  for (const [address, colour] of [
-    ["/", "ocean"],
-    ["/share", "ocean"],
-    ["/news", "background"],
-    ["/trophies", "background"],
-    ["/profile", "background"],
+  // Opened at each view's own address. On a phone a page is the foreground colour from edge to
+  // edge; on a wider screen it is a panel over the background colour, which is what the bar meets.
+  for (const [address, phone, wide] of [
+    ["/", "ocean", "ocean"],
+    ["/share", "ocean", "ocean"],
+    ["/news", "foreground", "background"],
+    ["/trophies", "foreground", "background"],
+    ["/profile", "foreground", "background"],
   ]) {
-    const page = await site.visit(address, readBar);
+    const narrow = await site.visit(address, readBar, { width: 375 });
+    const broad = await site.visit(address, readBar, { width: 1024 });
 
-    assert.equal(page.bar, page[colour], `${address} takes the ${colour}`);
-    assert.notEqual(page.background, page.ocean);
+    assert.equal(narrow.bar, narrow[phone], `${address} takes the ${phone} on a phone`);
+    assert.equal(broad.bar, broad[wide], `${address} takes the ${wide} on a wider screen`);
+    assert.equal(new Set([narrow.background, narrow.foreground, narrow.ocean]).size, 3);
   }
 
   // Reached through the navbar, without loading the page again.
@@ -155,24 +171,28 @@ test("the status bar takes the background colour on the pages, and the map's oce
         return read();
       });
     }`,
+    { width: 375 },
   );
 
   assert.deepEqual(
     steps.map((step) => step.bar),
-    ["background", "ocean", "background", "ocean", "background"].map((colour) => steps[0][colour]),
+    ["foreground", "ocean", "foreground", "ocean", "foreground"].map((colour) => steps[0][colour]),
   );
 
-  // A chosen theme changes the colour under the page too, and the next visit opens with it.
+  // A chosen theme changes the colour of the page, and the bar's with it, on the next visit too.
   const session = await site.session();
 
   t.after(() => session.close());
 
+  const light = await session.visit("/trophies", readBar, { width: 375 });
+
   await session.visit("/", () => document.querySelector('[data-action="theme"]').click());
 
-  const dark = await session.visit("/trophies", readBar);
+  const dark = await session.visit("/trophies", readBar, { width: 375 });
 
-  assert.equal(dark.bar, "#000");
-  assert.equal(dark.background, "#000");
+  assert.equal(dark.bar, dark.foreground);
+  assert.notEqual(dark.bar, light.bar);
+  assert.notEqual(dark.bar, "rgb(0, 0, 0)", "the dark page, not the black behind it");
 
   // Back on the map, the dark ocean.
   const map = await session.visit(
@@ -182,6 +202,7 @@ test("the status bar takes the background colour on the pages, and the map's oce
 
       return (${readBar})();
     }`,
+    { width: 375 },
   );
 
   assert.equal(map.bar, "#003b5c");

@@ -231,19 +231,22 @@ function currentTheme() {
 
 // The status bar, in the installed app and in the browsers that colour theirs, takes the colour of
 // what is under it in the theme on screen: the map's ocean on the map and on Compartilhar, and the
-// background colour on the pages shown in the map's place, Notícias, Troféus and Perfil.
+// page's own background on the pages shown in the map's place, Notícias, Troféus and Perfil.
 // index.html names the ocean for each of the device's themes, and here both are given the colour
 // on screen, so a chosen theme wins over the device's.
 function updateStatusBar() {
-  const onPage = document.querySelector(".page:not([hidden])");
-  const colour = getComputedStyle(document.documentElement)
-    .getPropertyValue(onPage ? "--ui-background" : "--map-ocean")
-    .trim();
+  const page = document.querySelector(".page:not([hidden])");
+  const colour = page
+    ? getComputedStyle(page).backgroundColor
+    : getComputedStyle(document.documentElement).getPropertyValue("--map-ocean").trim();
 
   for (const bar of statusBars) {
     bar.content = colour;
   }
 }
+
+// A page changes colour at the width where it becomes a framed panel, as style.css has it.
+matchMedia("(min-width: 768px)").addEventListener("change", updateStatusBar);
 
 // The button offers the other theme: the moon while the page is light, the sun while it is dark.
 function updateTheme() {
